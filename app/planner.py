@@ -1,4 +1,4 @@
-"""Groq helpers: planning, chat replies and model discovery."""
+﻿"""Groq helpers: planning, chat replies and model discovery."""
 
 import os
 
@@ -18,7 +18,7 @@ def _endpoint() -> str:
     return os.getenv("GROQ_ENDPOINT", "https://api.groq.com/openai/v1/chat/completions")
 
 
-DEFAULT_MODELS = "llama-3.3-70b-versatile,openai/gpt-oss-120b,llama-3.1-8b-instant"
+DEFAULT_MODELS = "openai/gpt-oss-120b,llama-3.3-70b-versatile,llama-3.1-8b-instant"
 
 
 def _model() -> str:
@@ -96,3 +96,4 @@ async def list_models() -> list[str]:
         raise RuntimeError(f"Groq API error {response.status_code}: {response.text[:200]}")
 
     return [m.get("id", "unknown") for m in response.json().get("data", [])]
+

@@ -1,4 +1,4 @@
-# MATIN FORGE Cloud
+﻿# MATIN FORGE Cloud
 
 Asynchronous FastAPI service that generates step-by-step plans with the Groq API, keeps a lightweight in-memory task queue, and runs as a Telegram bot on Render.
 
@@ -43,7 +43,7 @@ On startup the bot posts a short "в строю" message to `GROUP_CHAT_ID` when
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `GROQ_API_KEY` | yes | Groq chat completions. |
-| `GROQ_MODEL` | no | Default `llama-3.1-8b-instant`. |
+| `GROQ_MODEL` | no | Default `openai/gpt-oss-120b`. |
 | `GROQ_ENDPOINT` | no | Override the Groq chat URL. |
 | `TELEGRAM_BOT_TOKEN` | no | Enables the Telegram bot. |
 | `GROUP_CHAT_ID` | no | Chat that receives the startup message. |
@@ -63,3 +63,4 @@ pytest -q
 
 ## License
 MIT © MATIN Team
+

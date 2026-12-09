@@ -24,7 +24,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("MATIN.FORGE")
 
-MODEL_NAME = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 
 def build_revision() -> str:
@@ -192,3 +192,4 @@ async def command(
     if x_api_key != expected:
         raise HTTPException(status_code=401, detail="Invalid API key")
     return {"output": await execute_command(request.command)}
+
