@@ -150,6 +150,16 @@ async def health():
     }
 
 
+@app.get("/models")
+async def models():
+    try:
+        return {"models": await list_models()}
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=502, detail=f"Groq request failed: {e}")
+
+
 @app.post("/plan")
 async def plan(request: PlanRequest):
     try:

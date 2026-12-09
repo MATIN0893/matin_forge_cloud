@@ -18,8 +18,22 @@ def _endpoint() -> str:
     return os.getenv("GROQ_ENDPOINT", "https://api.groq.com/openai/v1/chat/completions")
 
 
+DEFAULT_MODELS = "llama-3.3-70b-versatile,openai/gpt-oss-120b,llama-3.1-8b-instant"
+
+
 def _model() -> str:
-    return os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+    return os.getenv("GROQ_MODEL") or DEFAULT_MODELS.split(",")[0]
+
+
+def _model_chain() -> list[str]:
+    names = [os.getenv("GROQ_MODEL", ""), DEFAULT_MODELS, os.getenv("GROQ_MODEL_FALLBACKS", "")]
+    chain: list[str] = []
+    for chunk in names:
+        for name in chunk.split(","):
+            name = name.strip()
+            if name and name not in chain:
+                chain.append(name)
+    return chain
 
 
 async def _chat(system: str, prompt: str) -> str:
@@ -27,28 +41,36 @@ async def _chat(system: str, prompt: str) -> str:
     if not key:
         raise RuntimeError("GROQ_API_KEY is not set in environment")
 
-    payload = {
-        "model": _model(),
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": prompt},
-        ],
-        "temperature": 0.7,
-        "max_tokens": 1024,
-    }
+    last_error = ""
     async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.post(
-            _endpoint(),
-            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-            json=payload,
-        )
-    if response.status_code != 200:
-        raise RuntimeError(f"Groq API error {response.status_code}: {response.text[:200]}")
+        for model in _model_chain():
+            payload = {
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+                "temperature": 0.7,
+                "max_tokens": 1024,
+            }
+            response = await client.post(
+                _endpoint(),
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                json=payload,
+            )
+            if response.status_code == 404 or "model_not_found" in response.text:
+                last_error = f"Groq API error {response.status_code}: {response.text[:200]}"
+                continue
+            if response.status_code != 200:
+                raise RuntimeError(
+                    f"Groq API error {response.status_code}: {response.text[:200]}"
+                )
+            choices = response.json().get("choices", [])
+            if not choices:
+                raise RuntimeError("No choices returned from Groq API")
+            return choices[0]["message"]["content"].strip()
 
-    choices = response.json().get("choices", [])
-    if not choices:
-        raise RuntimeError("No choices returned from Groq API")
-    return choices[0]["message"]["content"].strip()
+    raise RuntimeError(last_error or "No Groq model available for this key")
 
 
 async def generate_plan(prompt: str) -> str:
