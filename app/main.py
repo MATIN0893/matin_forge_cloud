@@ -1,108 +1,184 @@
-import os
+﻿"""MATIN FORGE CLOUD — FastAPI service with Groq planning and a Telegram bot."""
+
 import asyncio
+import logging
+import os
 from contextlib import asynccontextmanager
+
 import httpx
-from fastapi import FastAPI
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
+from dotenv import load_dotenv
+from fastapi import FastAPI, Header, HTTPException
+from pydantic import BaseModel, Field
 
-# Environment variables
-TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-GROQ_KEY = os.getenv("GROQ_API_KEY")
-MODEL_NAME = "llama-3.1-8b-instant"
+from app.broker import add_task, get_next_task
+from app.command_handler import execute_command
+from app.planner import ask_groq, generate_plan, list_models
 
-# Initialise bot and dispatcher
-bot = Bot(token=TOKEN) if TOKEN else None
+load_dotenv()
+
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+)
+logger = logging.getLogger("MATIN.FORGE")
+
+MODEL_NAME = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+
+
+def build_revision() -> str:
+    return (os.getenv("RENDER_GIT_COMMIT") or os.getenv("GIT_COMMIT") or "dev")[:12]
+
+
+def _create_bot() -> Bot | None:
+    token = os.getenv("TELEGRAM_BOT_TOKEN")
+    if not token:
+        logger.warning("TELEGRAM_BOT_TOKEN не задан — Telegram-бот отключён.")
+        return None
+    try:
+        return Bot(token=token)
+    except Exception:
+        logger.exception("TELEGRAM_BOT_TOKEN некорректен — Telegram-бот отключён.")
+        return None
+
+
+bot = _create_bot()
 dp = Dispatcher()
 
-async def call_groq(prompt: str) -> str:
-    """Send a prompt to Groq and return the assistant's reply."""
-    if not GROQ_KEY:
-        return "⚠️ GROQ_API_KEY не задан в переменных окружения Render!"
-    url = "https://api.groq.com/openai/v1/chat/completions"
-    headers = {
-        "Authorization": f"Bearer {GROQ_KEY}",
-        "Content-Type": "application/json",
-    }
-    payload = {
-        "model": MODEL_NAME,
-        "messages": [
-            {"role": "system", "content": "Ты — MATIN FORGE CLOUD, облачный ассистент и кузнец инструментов. Отвечай кратко, емко и по коду."},
-            {"role": "user", "content": prompt},
-        ],
-    }
-    try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.post(url, json=payload, headers=headers)
-            if resp.status_code == 200:
-                data = resp.json()
-                return data["choices"][0]["message"]["content"]
-            return f"⚠️ Ошибка Groq ({resp.status_code}): {resp.text}"
-    except Exception as e:
-        return f"⚠️ Ошибка подключения к Groq: {e}"
-
-async def get_models() -> str:
-    """Fetch the list of available models from Groq's /v1/models endpoint.
-
-    Returns a formatted string with model IDs or an error message.
-    """
-    if not GROQ_KEY:
-        return "⚠️ GROQ_API_KEY не задан в переменных окружения Render!"
-    url = os.getenv(
-        "GROQ_MODELS_ENDPOINT", "https://api.groq.com/openai/v1/models"
-    )
-    headers = {"Authorization": f"Bearer {GROQ_KEY}"}
-    try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.get(url, headers=headers)
-            if resp.status_code == 200:
-                data = resp.json()
-                models = data.get("data", [])
-                if not models:
-                    return "⚠️ Нет доступных моделей."
-                model_ids = [m.get("id", "unknown") for m in models]
-                return "Доступные модели:\n" + "\n".join(model_ids)
-            return f"⚠️ Ошибка получения моделей ({resp.status_code}): {resp.text}"
-    except Exception as e:
-        return f"⚠️ Ошибка подключения к Groq: {e}"
 
 @dp.message(Command("start"))
 async def start_cmd(message: types.Message):
     await message.answer("⚒️ MATIN FORGE CLOUD на связи! Система готова к работе 24/7.")
 
+
 @dp.message(Command("status"))
 async def status_cmd(message: types.Message):
     await message.answer(
-        f"⚒️ MATIN FORGE CLOUD В СТРОЮ!\n\n"
+        "⚒️ MATIN FORGE CLOUD В СТРОЮ!\n\n"
         f"• 🌐 Хост: Render (24/7)\n"
         f"• 🧠 Модель: {MODEL_NAME}\n"
+        f"• 📦 Ревизия: {build_revision()}\n"
         f"• ⚡ Статус: Активен"
     )
 
+
 @dp.message(Command("models"))
 async def models_cmd(message: types.Message):
-    """Telegram command that returns the list of available Groq models."""
-    reply = await get_models()
+    try:
+        models = await list_models()
+        reply = "Доступные модели:\n" + "\n".join(models) if models else "⚠️ Нет доступных моделей."
+    except RuntimeError as e:
+        reply = f"⚠️ {e}"
+    except httpx.HTTPError as e:
+        reply = f"⚠️ Ошибка подключения к Groq: {e}"
     await message.answer(reply)
+
 
 @dp.message()
 async def handle_message(message: types.Message):
     if not message.text:
         return
     status_msg = await message.answer("⏳ Генерирую ответ...")
-    reply_text = await call_groq(message.text)
-    await status_msg.edit_text(reply_text)
+    try:
+        reply_text = await ask_groq(message.text)
+    except RuntimeError as e:
+        reply_text = f"⚠️ {e}"
+    except httpx.HTTPError as e:
+        reply_text = f"⚠️ Ошибка подключения к Groq: {e}"
+    try:
+        await status_msg.edit_text(reply_text)
+    except Exception:
+        await message.answer(reply_text)
+
+
+async def _notify_startup() -> None:
+    chat_id = os.getenv("GROUP_CHAT_ID")
+    if bot is None or not chat_id:
+        return
+    try:
+        await bot.send_message(
+            int(chat_id),
+            f"⚒️ MATIN FORGE CLOUD запущен и отвечает.\nРевизия: {build_revision()}",
+        )
+        logger.info("Стартовое сообщение отправлено в %s.", chat_id)
+    except Exception:
+        logger.exception("Не удалось отправить стартовое сообщение в Telegram.")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     polling_task = None
-    if bot:
-        # Run polling in background without awaiting its completion
+    if bot is not None:
         polling_task = asyncio.create_task(dp.start_polling(bot))
+        asyncio.create_task(_notify_startup())
     yield
-    if polling_task:
+    if polling_task is not None:
         polling_task.cancel()
         try:
             await polling_task
         except asyncio.CancelledError:
             pass
+    if bot is not None:
+        await bot.session.close()
+
+
+app = FastAPI(title="MATIN FORGE CLOUD", version="2.0", lifespan=lifespan)
+
+
+class PlanRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=8000)
+
+
+class TaskRequest(BaseModel):
+    description: str = Field(min_length=1, max_length=2000)
+
+
+class CommandRequest(BaseModel):
+    command: str = Field(min_length=1, max_length=2000)
+
+
+@app.get("/")
+@app.get("/health")
+async def health():
+    return {
+        "status": "ok",
+        "service": "matin_forge_cloud",
+        "revision": build_revision(),
+        "model": MODEL_NAME,
+        "telegram": "configured" if bot is not None else "no_token",
+    }
+
+
+@app.post("/plan")
+async def plan(request: PlanRequest):
+    try:
+        return {"plan": await generate_plan(request.prompt)}
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=502, detail=f"Groq request failed: {e}")
+
+
+@app.post("/tasks", status_code=202)
+async def create_task(request: TaskRequest):
+    await add_task(request.description)
+    return {"queued": True, "description": request.description}
+
+
+@app.get("/tasks/next")
+async def next_task():
+    return {"task": await get_next_task()}
+
+
+@app.post("/command")
+async def command(
+    request: CommandRequest,
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+):
+    expected = os.getenv("FORGE_API_KEY")
+    if not expected:
+        raise HTTPException(status_code=403, detail="FORGE_API_KEY is not configured")
+    if x_api_key != expected:
+        raise HTTPException(status_code=401, detail="Invalid API key")
+    return {"output": await execute_command(request.command)}

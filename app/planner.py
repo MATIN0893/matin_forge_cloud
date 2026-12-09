@@ -1,72 +1,76 @@
-import os
-import json
-import httpx
-from typing import Any
+"""Groq helpers: planning, chat replies and model discovery."""
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-GROQ_ENDPOINT = os.getenv("GROQ_ENDPOINT", "https://api.groq.com/openai/v1/chat/completions")
-MODEL = os.getenv("GROQ_MODEL", "mixtral-8x7b-32768")
+import os
+
+import httpx
+
+SYSTEM_PLANNER = (
+    "You are a planner that creates concise step-by-step instructions for a given task."
+)
+SYSTEM_ASSISTANT = "You are a helpful AI assistant that answers user queries concisely and accurately."
+
+
+def _api_key() -> str:
+    return os.getenv("GROQ_API_KEY", "")
+
+
+def _endpoint() -> str:
+    return os.getenv("GROQ_ENDPOINT", "https://api.groq.com/openai/v1/chat/completions")
+
+
+def _model() -> str:
+    return os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+
+
+async def _chat(system: str, prompt: str) -> str:
+    key = _api_key()
+    if not key:
+        raise RuntimeError("GROQ_API_KEY is not set in environment")
+
+    payload = {
+        "model": _model(),
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.7,
+        "max_tokens": 1024,
+    }
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(
+            _endpoint(),
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json=payload,
+        )
+    if response.status_code != 200:
+        raise RuntimeError(f"Groq API error {response.status_code}: {response.text[:200]}")
+
+    choices = response.json().get("choices", [])
+    if not choices:
+        raise RuntimeError("No choices returned from Groq API")
+    return choices[0]["message"]["content"].strip()
+
 
 async def generate_plan(prompt: str) -> str:
-    """Generate a step‑by‑step plan using the Groq LLM.
+    """Generate a step-by-step plan for the given prompt."""
+    return await _chat(SYSTEM_PLANNER, prompt)
 
-    Args:
-        prompt: The user supplied description of the goal.
-    Returns:
-        A textual plan.
-    """
-    if not GROQ_API_KEY:
-        raise RuntimeError("GROQ_API_KEY is not set in environment")
 
-    headers = {
-        "Authorization": f"Bearer {GROQ_API_KEY}",
-        "Content-Type": "application/json",
-    }
-    payload = {
-        "model": MODEL,
-        "messages": [
-            {"role": "system", "content": "You are a planner that creates concise step‑by‑step instructions for a given task."},
-            {"role": "user", "content": prompt}
-        ],
-        "temperature": 0.7,
-        "max_tokens": 1024,
-    }
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.post(GROQ_ENDPOINT, headers=headers, json=payload)
-        response.raise_for_status()
-        data = response.json()
-        choices = data.get("choices", [])
-        if not choices:
-            raise RuntimeError("No choices returned from Groq API")
-        return choices[0]["message"]["content"].strip()
-
-# ---------- General chat completion helper (AI assistant) ----------
 async def ask_groq(prompt: str) -> str:
-    """Send a user prompt to the configured Groq model and return the assistant's reply.
+    """Answer a general question with the configured Groq model."""
+    return await _chat(SYSTEM_ASSISTANT, prompt)
 
-    This uses the same endpoint as ``generate_plan`` but with a more generic system prompt.
-    """
-    if not GROQ_API_KEY:
+
+async def list_models() -> list[str]:
+    """Return the model identifiers available to the configured Groq key."""
+    key = _api_key()
+    if not key:
         raise RuntimeError("GROQ_API_KEY is not set in environment")
 
-    headers = {
-        "Authorization": f"Bearer {GROQ_API_KEY}",
-        "Content-Type": "application/json",
-    }
-    payload = {
-        "model": MODEL,
-        "messages": [
-            {"role": "system", "content": "You are a helpful AI assistant that answers user queries concisely and accurately."},
-            {"role": "user", "content": prompt}
-        ],
-        "temperature": 0.7,
-        "max_tokens": 1024,
-    }
+    url = os.getenv("GROQ_MODELS_ENDPOINT", "https://api.groq.com/openai/v1/models")
     async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.post(GROQ_ENDPOINT, headers=headers, json=payload)
-        response.raise_for_status()
-        data = response.json()
-        choices = data.get("choices", [])
-        if not choices:
-            raise RuntimeError("No choices returned from Groq API")
-        return choices[0]["message"]["content"].strip()
+        response = await client.get(url, headers={"Authorization": f"Bearer {key}"})
+    if response.status_code != 200:
+        raise RuntimeError(f"Groq API error {response.status_code}: {response.text[:200]}")
+
+    return [m.get("id", "unknown") for m in response.json().get("data", [])]

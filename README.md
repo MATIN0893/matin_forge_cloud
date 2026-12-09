@@ -1,57 +1,65 @@
-# MATIN FORGE Cloud Clone
+# MATIN FORGE Cloud
 
-A fully asynchronous FastAPI service that replicates the core functionality of the **MATIN FORGE (Kuznets)** system. It uses the Groq LLM API to generate step‑by‑step plans, provides a lightweight in‑memory task broker, and can execute shell commands in a safe sandboxed manner.
+Asynchronous FastAPI service that generates step-by-step plans with the Groq API, keeps a lightweight in-memory task queue, and runs as a Telegram bot on Render.
 
 ## Features
-- **Planner** – Generates detailed plans via Groq's LLM.
-- **Task Broker** – Simple async queue (replaceable with Redis/RabbitMQ).
-- **Command Handler** – Executes shell commands with timeout and error handling.
-- **Dockerized** – Ready for container deployment.
-- **Render Ready** – Includes `render.yaml` for one‑click deployment.
-- **CI** – GitHub Actions workflow runs linting and basic tests.
+- **Planner** – `/plan` returns a Groq-generated plan.
+- **Task Broker** – in-memory async queue for task descriptions.
+- **Command Handler** – runtime command execution behind an API key.
+- **Telegram bot** – `/start`, `/status`, `/models` and free-text replies.
+- **Docker + Render** – `Dockerfile` and `render.yaml` included.
+- **CI** – ruff + pytest on every push, plus a 10-minute keepalive ping.
 
-## Quick Start (Local)
+## Local Run
 ```bash
-# Clone the repo
-git clone https://github.com/your-org/matin-forge-cloud.git
-cd matin-forge-cloud
-
-# Create a virtual environment
-python -m venv venv
-source venv/bin/activate
-
-# Install dependencies
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-
-# Set environment variables (copy from .env.example)
-cp .env.example .env
-# Edit .env and add your GROQ_API_KEY
-
-# Run the service
+cp .env.example .env             # fill in GROQ_API_KEY / TELEGRAM_BOT_TOKEN
 uvicorn app.main:app --reload
 ```
+API: `http://127.0.0.1:8000` (`/docs` for OpenAPI).
 
-The API will be available at `http://127.0.0.1:8000`.
-
-## API Endpoints
+## Endpoints
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/plan` | Accepts `{ "prompt": "..." }` and returns a generated plan. |
-| POST | `/tasks` | Accepts `{ "description": "..." }` and queues a task. |
-| GET | `/tasks/next` | Retrieves the next queued task or `null` if none. |
-| POST | `/command` | Accepts `{ "command": "..." }` and runs the command safely. |
+| GET | `/health` | Liveness probe with build revision and model name. |
+| POST | `/plan` | `{ "prompt": "..." }` → `{ "plan": "..." }`. |
+| POST | `/tasks` | `{ "description": "..." }` → queues a task (202). |
+| GET | `/tasks/next` | Returns the next task or `null`. |
+| POST | `/command` | `{ "command": "..." }` → output. Requires `X-API-Key: $FORGE_API_KEY`; disabled if the key is unset. |
 
-## Deployment on Render
-1. Fork the repository to your GitHub account.
-2. In Render, create a **Web Service** and connect the fork.
-3. Render will automatically detect `render.yaml`.
-4. Add the required environment variables (`GROQ_API_KEY`, optional `GROQ_MODEL`).
-5. Deploy!
+## Telegram
+| Command | Reply |
+|---------|-------|
+| `/start` | Greeting. |
+| `/status` | Host, model, revision and state. |
+| `/models` | Models available to the Groq key. |
+| any text | Groq answer. |
 
-## CI / CD
-The repository includes a GitHub Actions workflow (`.github/workflows/ci.yml`) that runs:
-- **ruff** for linting.
-- **pytest** (placeholder – add tests as needed).
+On startup the bot posts a short "в строю" message to `GROUP_CHAT_ID` when that variable is set.
+
+## Environment
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `GROQ_API_KEY` | yes | Groq chat completions. |
+| `GROQ_MODEL` | no | Default `llama-3.1-8b-instant`. |
+| `GROQ_ENDPOINT` | no | Override the Groq chat URL. |
+| `TELEGRAM_BOT_TOKEN` | no | Enables the Telegram bot. |
+| `GROUP_CHAT_ID` | no | Chat that receives the startup message. |
+| `FORGE_API_KEY` | for `/command` | Guards command execution. |
+
+## Deploy on Render
+1. Push to `main`; Render auto-deploys the web service `matin-forge-cloud`.
+2. Set `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN`, `GROUP_CHAT_ID`, `FORGE_API_KEY` in **Environment**.
+3. Health check path is `/health`; `/health` also reports `revision` so a deploy can be verified.
+
+## Tests
+```bash
+pip install -r requirements.txt ruff pytest
+ruff check .
+pytest -q
+```
 
 ## License
 MIT © MATIN Team

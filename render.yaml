@@ -2,12 +2,22 @@ services:
   - type: web
     name: matin-forge-cloud
     env: python
+    plan: free
+    healthCheckPath: /health
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL
-        value: mixtral-8x7b-32768
+        value: llama-3.1-8b-instant
       - key: GROQ_ENDPOINT
         value: https://api.groq.com/openai/v1/chat/completions
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: GROUP_CHAT_ID
+        sync: false
+      - key: FORGE_API_KEY
+        sync: false

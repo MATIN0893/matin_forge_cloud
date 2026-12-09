@@ -1,16 +1,19 @@
-import shlex
-import subprocess
+"""Execute shell commands for the /command endpoint."""
+
 import asyncio
-from typing import Any
+import shlex
+
 
 async def execute_command(command: str) -> str:
-    """Execute a shell command safely and return its stdout.
+    """Run a command in a subprocess with a 30 second timeout and return its output."""
+    try:
+        args = shlex.split(command)
+    except ValueError as e:
+        return f"Invalid command: {e}"
 
-    This implementation runs the command in a subprocess with a timeout.
-    It is deliberately restrictive – only simple commands are allowed.
-    """
-    # Split command safely
-    args = shlex.split(command)
+    if not args:
+        return "Empty command"
+
     try:
         proc = await asyncio.create_subprocess_exec(
             *args,
@@ -24,9 +27,9 @@ async def execute_command(command: str) -> str:
             await proc.wait()
             return "Command timed out"
         if proc.returncode != 0:
-            return f"Error ({proc.returncode}): {stderr.decode().strip()}"
-        return stdout.decode().strip()
+            return f"Error ({proc.returncode}): {stderr.decode(errors='replace').strip()}"
+        return stdout.decode(errors="replace").strip()
     except FileNotFoundError:
         return "Command not found"
     except Exception as e:
-        return f"Execution failed: {str(e)}"
+        return f"Execution failed: {e}"
