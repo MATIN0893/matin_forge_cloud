@@ -298,7 +298,16 @@ async def _post_to_group(text: str) -> None:
 @app.get("/health")
 async def health():
     github = await asyncio.to_thread(_github_probe)
-    stats = await asyncio.to_thread(knowledge.stats)
+    try:
+        stats = await asyncio.to_thread(knowledge.stats)
+        kb = {
+            "knowledge": stats["knowledge"],
+            "practice": stats["practice"],
+            "last_daily_run": knowledge.get_meta("last_daily_run", ""),
+            "last_weekly_report": knowledge.get_meta("last_weekly_report", ""),
+        }
+    except Exception as e:  # noqa: BLE001 - health must report, not fail
+        kb = {"knowledge": None, "practice": None, "kb_error": f"{type(e).__name__}: {e}"}
     return {
         "status": "ok",
         "service": "matin_forge_cloud",
@@ -307,10 +316,7 @@ async def health():
         "telegram": "configured" if bot is not None else "no_token",
         "coding": "enabled",
         "learning": "enabled" if learning_enabled() else "disabled",
-        "knowledge": stats["knowledge"],
-        "practice": stats["practice"],
-        "last_daily_run": knowledge.get_meta("last_daily_run", ""),
-        "last_weekly_report": knowledge.get_meta("last_weekly_report", ""),
+        **kb,
         "github": github.get("status", "unknown"),
         "github_user": github.get("username", ""),
     }

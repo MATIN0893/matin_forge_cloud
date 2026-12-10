@@ -1,9 +1,13 @@
 ﻿"""Persistent MATIN FORGE KNOWLEDGE BASE (SQLite) for learned skills and practice."""
 
+import logging
 import os
 import sqlite3
+import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
+
+logger = logging.getLogger("MATIN.FORGE.KNOWLEDGE")
 
 
 def _db_path() -> str:
@@ -14,8 +18,7 @@ def _db_path() -> str:
     return os.path.join(data_dir, "forge_knowledge.db")
 
 
-def _connect() -> sqlite3.Connection:
-    path = _db_path()
+def _open(path: str) -> sqlite3.Connection:
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
@@ -23,6 +26,15 @@ def _connect() -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     return conn
+
+
+def _connect() -> sqlite3.Connection:
+    try:
+        return _open(_db_path())
+    except (OSError, sqlite3.Error) as e:
+        fallback = os.path.join(tempfile.gettempdir(), "forge-data", "forge_knowledge.db")
+        logger.warning("Не удалось открыть базу знаний по основному пути: %s. Fallback: %s", e, fallback)
+        return _open(fallback)
 
 
 @contextmanager
