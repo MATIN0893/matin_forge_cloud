@@ -60,7 +60,8 @@ async def send_to_owner(bot, text: str) -> bool:
 async def run_daily_and_notify(bot) -> dict:
     result = await asyncio.to_thread(learning.run_daily_cycle)
     await asyncio.to_thread(kb_sync.push)
-    await send_to_owner(bot, learning.format_daily(result))
+    delivered = await send_to_owner(bot, learning.format_daily(result))
+    knowledge.set_meta("last_daily_notify", "ok" if delivered else "no_owner")
     return result
 
 

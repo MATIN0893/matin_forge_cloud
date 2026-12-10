@@ -20,7 +20,7 @@ from app import kb_sync, knowledge, learning
 from app.broker import add_task, get_next_task
 from app.coding_flow import code_cmd, handle_coding_text, sh_cmd, stop_cmd
 from app.command_handler import execute_command
-from app.owner import is_owner
+from app.owner import is_owner, owner_chat_id
 from app.planner import ask_groq, generate_plan, list_models
 from app.scheduler import learning_enabled, learning_scheduler
 from app.team import run_turn
@@ -304,6 +304,7 @@ async def health():
             "knowledge": stats["knowledge"],
             "practice": stats["practice"],
             "last_daily_run": knowledge.get_meta("last_daily_run", ""),
+            "last_daily_notify": knowledge.get_meta("last_daily_notify", ""),
             "last_weekly_report": knowledge.get_meta("last_weekly_report", ""),
         }
     except Exception as e:  # noqa: BLE001 - health must report, not fail
@@ -316,6 +317,7 @@ async def health():
         "telegram": "configured" if bot is not None else "no_token",
         "coding": "enabled",
         "learning": "enabled" if learning_enabled() else "disabled",
+        "owner": "configured" if owner_chat_id() else "missing",
         **kb,
         "github": github.get("status", "unknown"),
         "github_user": github.get("username", ""),
