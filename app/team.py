@@ -22,9 +22,9 @@ from app.team_prompts import (
 logger = logging.getLogger("MATIN.FORGE.TEAM")
 
 ROLE = "forge"
-MAX_TRANSCRIPT_CHARS = 9000
-MAX_ARTIFACT_CHARS = 24000
-MAX_FIELD_CHARS = 8000
+MAX_TRANSCRIPT_CHARS = 3200
+MAX_ARTIFACT_CHARS = 12000
+MAX_FIELD_CHARS = 5000
 GROUP_POST_LIMIT = 3500
 
 FILE_BLOCK_RE = re.compile(
@@ -81,27 +81,36 @@ def summarize_for_group(text: str) -> str:
     return _clip("\n\n".join(pieces), GROUP_POST_LIMIT)
 
 
-async def _generate(messages: list[dict]) -> str:
+async def _generate(messages: list[dict], kind: str = "") -> str:
+    """Generate within Groq TPM limits; retry once with a compact context on 413."""
     last_error: Optional[Exception] = None
-    for attempt in range(2):
+    compact = messages
+    output_tokens = 1800 if kind in {"review_plan", "knowledge_exchange", "review_result"} else 3000
+    for attempt in range(3):
         try:
-            return await asyncio.to_thread(
-                chat_sync, messages, 0.3, 6000, 100.0
-            )
-        except Exception as e:  # noqa: BLE001 - отдаём Meta читаемую ошибку
+            return await asyncio.to_thread(chat_sync, compact, 0.3, output_tokens, 100.0)
+        except Exception as e:  # noqa: BLE001 - return a bounded, actionable provider error to Meta
             last_error = e
-            text = str(e)
-            if attempt == 0 and ("429" in text or "rate" in text.lower()):
-                await asyncio.sleep(20)
+            text = str(e).lower()
+            if attempt == 0 and ("413" in text or "request too large" in text or "tpm" in text):
+                compact = [dict(item) for item in messages]
+                for item in compact:
+                    content = item.get("content", "")
+                    if isinstance(content, str) and len(content) > 5000:
+                        item["content"] = content[:3500] + "\n[context compacted for provider limit]"
+                output_tokens = 1200
+                continue
+            if attempt == 0 and ("429" in text or "rate" in text):
+                await asyncio.sleep(8)
                 continue
             break
-    raise RuntimeError(f"LLM недоступен: {last_error}")
+    raise RuntimeError(f"LLM unavailable after bounded retries: {last_error}")
 
 
 async def run_turn(payload: dict, post: Optional[PostFn] = None) -> dict:
     """Один ход Forge Cloud. Возвращает {"role", "text", "posted"}."""
     messages = build_messages(payload)
-    text = await _generate(messages)
+    text = await _generate(messages, str(payload.get("kind", "")))
     posted = False
     if post is not None and payload.get("announce", True):
         try:
