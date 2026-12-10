@@ -2,109 +2,34 @@
  "version": 1,
  "knowledge": [
   {
-   "created_at": "2026-12-10T16:53:32+00:00",
-   "category": "Python",
-   "title": "What’s New In Python 3.13",
-   "summary": "Python 3.13 introduces a greatly improved interactive interpreter with default colourised tracebacks, experimental free‑threaded execution (PEP 703) and a basic JIT compiler (PEP 744). The locals() builtin now has defined mutation semantics, new standard‑library features were added, and several deprecated modules were removed.",
-   "explanation": "In simple terms, Python 3.13 makes the REPL nicer by showing colours, lets you try a version that runs without the global lock, and adds a tiny just‑in‑time compiler for faster code. It also clarifies how locals() works when you change its dictionary and cleans up old, unused modules.",
-   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
-   "source_title": "Python 3.13: What's New",
-   "version": "3.13",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить детали PEP 667, PEP 703 и PEP 744, а также руководство «Porting to Python 3.13» для более глубокого понимания изменений и миграции существующего кода.",
-   "practical_idea": "Start the new interactive interpreter (just run python) and deliberately cause an error to see the coloured traceback; then experiment with the free‑threaded mode by running python -X faulthandler (as described in the Free‑threaded CPython docs) to observe any differences."
-  },
-  {
-   "created_at": "2026-12-10T16:14:32+00:00",
-   "category": "aiogram",
-   "title": "aiogram – асинхронный Python‑фреймворк для Telegram Bot API",
-   "summary": "aiogram — современный полностью асинхронный фреймворк для создания Telegram‑ботов на Python, построенный на asyncio и aiohttp. Он поддерживает типизацию, роутеры, magic‑фильтры, конечный автомат состояний и middlewares, что делает код бота небольшим и тестируемым. Быстрый старт позволяет написать эхо‑бота в ~30 строках кода.",
-   "explanation": "aiogram помогает писать ботов, которые работают одновременно с другими задачами, без блокировок. Вы описываете, какие сообщения обрабатываются (фильтры), как они группируются (роутеры) и какие шаги диалога нужны (состояния). Всё это написано так, чтобы IDE подсказывала типы и проверяла их.",
-   "source_url": "https://aiogram.dev/",
-   "source_title": "aiogram documentation",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить подробнее роутеры, magic‑фильтры, FSM и middlewares в официальной документации; попробовать хранить состояния в Redis; реализовать обработку платежей и inline‑режим.",
-   "practical_idea": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить файл bot.py – получите работающий эхо‑бот, который отвечает на /start и повторяет любые сообщения."
-  },
-  {
-   "created_at": "2026-12-10T16:14:31+00:00",
+   "created_at": "2026-12-10T17:39:40+00:00",
    "category": "FastAPI",
-   "title": "Обзор страницы релиз‑ноутов FastAPI",
-   "summary": "На странице перечислены все версии FastAPI с датами выпуска и типами изменений (features, fixes, breaking changes и т.д.). Представлена хронология релизов от самых ранних до последних, но без подробного описания конкретных изменений.",
-   "explanation": "Это список версий FastAPI и того, какие типы правок в каждой версии были сделаны (новые функции, исправления, серьёзные изменения). Самих деталей о новых возможностях нет – только названия разделов и даты.",
-   "source_url": "https://fastapi.tiangolo.com/release-notes/",
-   "source_title": "FastAPI release notes",
-   "version": "",
-   "status": "требует дальнейшего изучения",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Ознакомиться с отдельными релиз‑ноутами (например, 0.166.0, 0.165.0 и т.д.) для получения конкретных сведений о новых функциях, исправлениях и breaking changes.",
-   "practical_idea": ""
-  },
-  {
-   "created_at": "2026-12-10T16:14:29+00:00",
-   "category": "Python",
-   "title": "Experimental Just‑In‑Time (JIT) Compiler in Python 3.13",
-   "summary": "Python 3.13 introduces a basic JIT compiler (PEP 744). It is added to CPython but disabled by default, offering modest performance gains that will be expanded in future releases.",
-   "explanation": "A JIT compiler translates Python bytecode into machine code while the program runs, making hot code paths faster. In 3.13 the feature is experimental – you have to turn it on yourself, and the speed boost is small for now, but it shows the direction Python is heading toward faster execution without changing the language itself.",
-   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
-   "source_title": "Python 3.13: What's New",
-   "version": "3.13",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Read PEP 744 for implementation details, test the JIT on real‑world code, and follow upcoming Python releases for performance improvements and default activation.",
-   "practical_idea": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or using the -X jit flag) and run a CPU‑bound script (e.g., a tight loop or a numeric benchmark) to compare its runtime with and without the JIT."
-  },
-  {
-   "created_at": "2026-12-10T16:06:33+00:00",
-   "category": "aiogram",
-   "title": "aiogram – asynchronous Python framework for Telegram Bot API",
-   "summary": "aiogram — это современный полностью асинхронный фреймворк на Python для создания Telegram‑ботов, построенный на asyncio и aiohttp. Он предлагает типизированные модели, роутеры, «магические» фильтры, конечный автомат состояний и middlewares, что делает код бота небольшим и удобным для тестирования. Устанавливается через pip и требует Python 3.10+.",
-   "explanation": "aiogram помогает писать ботов для Telegram, используя асинхронный код, так что бот может отвечать быстро и одновременно обрабатывать много сообщений. Встроенные инструменты (фильтры, роутеры, FSM, middlewares) упрощают разделение логики и управление диалогами, а типы данных проверяются автоматически, что снижает количество ошибок.",
-   "source_url": "https://aiogram.dev/",
-   "source_title": "aiogram documentation",
-   "version": "",
-   "status": "изучено",
-   "level": 2,
-   "projects": "",
-   "next_steps": "Изучить подробнее роутеры, фильтры, конечный автомат состояний и middlewares в официальной документации; попробовать развернуть бота через веб‑хуки и подключить хранилище состояний (например, Redis).",
-   "practical_idea": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик /start приветствует пользователя, а второй обработчик копирует полученные сообщения обратно в чат."
-  },
-  {
-   "created_at": "2026-12-10T16:06:31+00:00",
-   "category": "FastAPI Release Notes",
-   "title": "FastAPI 0.166.0 release",
-   "summary": "Версия 0.166.0 FastAPI выпущена 9 декабря 2026 года и помечена как включающая новые функции.",
-   "explanation": "Это обновление FastAPI, которое появилось в конце декабря 2026 года. В списке изменений указано, что в нём есть новые возможности, но детали не приведены.",
+   "title": "FastAPI 0.166.0 released (2026-12-09)",
+   "summary": "The latest FastAPI version 0.166.0 was released on 2026-12-09 and is listed under the \"Features\" section of the release notes.",
+   "explanation": "FastAPI 0.166.0 is the newest version of the framework, announced on December 9 2026. It introduces new features (details not provided in the excerpt) and continues the regular update cycle of the project.",
    "source_url": "https://fastapi.tiangolo.com/release-notes/",
    "source_title": "FastAPI release notes",
    "version": "0.166.0",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить подробные примечания к версии 0.166.0, чтобы понять, какие именно функции добавлены, и протестировать их в коде.",
-   "practical_idea": "Ознакомьтесь с полным описанием изменений в разделе release notes для 0.166.0 и попробуйте применить одну из новых функций в небольшом проекте."
+   "next_steps": "Review the detailed changelog for version 0.166.0 on the FastAPI website to learn which specific features were added and how to use them.",
+   "practical_idea": "Create a small FastAPI project and upgrade the dependency to 0.166.0 to explore any new features that appear in the documentation or changelog."
   },
   {
-   "created_at": "2026-12-10T16:06:29+00:00",
-   "category": "Python",
-   "title": "Experimental Just-In-Time (JIT) Compiler (PEP 744) in Python 3.13",
-   "summary": "Python 3.13 introduces a basic JIT compiler (PEP 744). It is added to CPython but disabled by default, offering modest performance gains that may be expanded in future releases.",
-   "explanation": "A JIT compiler translates Python bytecode into native machine code while the program runs, making hot code paths faster. In 3.13 the feature is experimental: you can turn it on, but it isn’t enabled automatically and the speed boost is currently small.",
-   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
-   "source_title": "Python 3.13: What's New",
-   "version": "3.13",
+   "created_at": "2026-12-10T16:10:17+00:00",
+   "category": "FastAPI",
+   "title": "FastAPI Release Notes",
+   "summary": "Страница содержит список последних релизов FastAPI с указанием версии, даты и типа изменений (Features, Fixes, Breaking Changes). Самый новый релиз — 0.166.0 от 2026‑12‑09, помеченный как Features.",
+   "explanation": "Это хронологический журнал обновлений FastAPI: каждая запись показывает номер версии, когда она вышла и какие изменения внесены (новые возможности, исправления ошибок или несовместимые изменения).",
+   "source_url": "https://fastapi.tiangolo.com/release-notes/",
+   "source_title": "FastAPI release notes",
+   "version": "0.166.0",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Read PEP 744 for detailed configuration, explore the CPython source to understand current limitations, and test the JIT on real‑world workloads to evaluate performance improvements.",
-   "practical_idea": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or the flag documented for PEP 744), run a compute‑heavy script, and compare its execution time with the same script run without the JIT to see the effect."
+   "next_steps": "Изучить подробные описания изменений для каждой версии на отдельных страницах релизов, чтобы понять, как они влияют на ваш код.",
+   "practical_idea": "Ознакомиться с записью 0.166.0, чтобы понять, какие новые возможности появились, и решить, нужно ли обновлять своё приложение."
   },
   {
    "created_at": "2026-12-10T16:10:14+00:00",
@@ -122,86 +47,191 @@
    "practical_idea": "Запустите REPL, включите цветовую подсветку (убедитесь, что переменные PYTHON_COLORS/NO_COLOR не отключают её), затем выполните: \nimport sys, os; os.timerfd_create(os.TFD_TIMER_ABSTIME)  # пример новой функции в os\nи попробуйте включить свободнопоточный режим: \npython -X free_threading script.py\nпосмотрите, как меняется производительность небольшого вычислительного скрипта."
   },
   {
-   "created_at": "2026-12-10T16:10:17+00:00",
-   "category": "FastAPI",
-   "title": "FastAPI Release Notes",
-   "summary": "Страница содержит список последних релизов FastAPI с указанием версии, даты и типа изменений (Features, Fixes, Breaking Changes). Самый новый релиз — 0.166.0 от 2026‑12‑09, помеченный как Features.",
-   "explanation": "Это хронологический журнал обновлений FastAPI: каждая запись показывает номер версии, когда она вышла и какие изменения внесены (новые возможности, исправления ошибок или несовместимые изменения).",
+   "created_at": "2026-12-10T16:06:29+00:00",
+   "category": "Python",
+   "title": "Experimental Just-In-Time (JIT) Compiler (PEP 744) in Python 3.13",
+   "summary": "Python 3.13 introduces a basic JIT compiler (PEP 744). It is added to CPython but disabled by default, offering modest performance gains that may be expanded in future releases.",
+   "explanation": "A JIT compiler translates Python bytecode into native machine code while the program runs, making hot code paths faster. In 3.13 the feature is experimental: you can turn it on, but it isn’t enabled automatically and the speed boost is currently small.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
+   "source_title": "Python 3.13: What's New",
+   "version": "3.13",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Read PEP 744 for detailed configuration, explore the CPython source to understand current limitations, and test the JIT on real‑world workloads to evaluate performance improvements.",
+   "practical_idea": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or the flag documented for PEP 744), run a compute‑heavy script, and compare its execution time with the same script run without the JIT to see the effect."
+  },
+  {
+   "created_at": "2026-12-10T16:06:31+00:00",
+   "category": "FastAPI Release Notes",
+   "title": "FastAPI 0.166.0 release",
+   "summary": "Версия 0.166.0 FastAPI выпущена 9 декабря 2026 года и помечена как включающая новые функции.",
+   "explanation": "Это обновление FastAPI, которое появилось в конце декабря 2026 года. В списке изменений указано, что в нём есть новые возможности, но детали не приведены.",
    "source_url": "https://fastapi.tiangolo.com/release-notes/",
    "source_title": "FastAPI release notes",
    "version": "0.166.0",
    "status": "изучено",
    "level": 2,
    "projects": "",
-   "next_steps": "Изучить подробные описания изменений для каждой версии на отдельных страницах релизов, чтобы понять, как они влияют на ваш код.",
-   "practical_idea": "Ознакомиться с записью 0.166.0, чтобы понять, какие новые возможности появились, и решить, нужно ли обновлять своё приложение."
+   "next_steps": "Изучить подробные примечания к версии 0.166.0, чтобы понять, какие именно функции добавлены, и протестировать их в коде.",
+   "practical_idea": "Ознакомьтесь с полным описанием изменений в разделе release notes для 0.166.0 и попробуйте применить одну из новых функций в небольшом проекте."
+  },
+  {
+   "created_at": "2026-12-10T16:06:33+00:00",
+   "category": "aiogram",
+   "title": "aiogram – asynchronous Python framework for Telegram Bot API",
+   "summary": "aiogram — это современный полностью асинхронный фреймворк на Python для создания Telegram‑ботов, построенный на asyncio и aiohttp. Он предлагает типизированные модели, роутеры, «магические» фильтры, конечный автомат состояний и middlewares, что делает код бота небольшим и удобным для тестирования. Устанавливается через pip и требует Python 3.10+.",
+   "explanation": "aiogram помогает писать ботов для Telegram, используя асинхронный код, так что бот может отвечать быстро и одновременно обрабатывать много сообщений. Встроенные инструменты (фильтры, роутеры, FSM, middlewares) упрощают разделение логики и управление диалогами, а типы данных проверяются автоматически, что снижает количество ошибок.",
+   "source_url": "https://aiogram.dev/",
+   "source_title": "aiogram documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробнее роутеры, фильтры, конечный автомат состояний и middlewares в официальной документации; попробовать развернуть бота через веб‑хуки и подключить хранилище состояний (например, Redis).",
+   "practical_idea": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик /start приветствует пользователя, а второй обработчик копирует полученные сообщения обратно в чат."
+  },
+  {
+   "created_at": "2026-12-10T16:14:29+00:00",
+   "category": "Python",
+   "title": "Experimental Just‑In‑Time (JIT) Compiler in Python 3.13",
+   "summary": "Python 3.13 introduces a basic JIT compiler (PEP 744). It is added to CPython but disabled by default, offering modest performance gains that will be expanded in future releases.",
+   "explanation": "A JIT compiler translates Python bytecode into machine code while the program runs, making hot code paths faster. In 3.13 the feature is experimental – you have to turn it on yourself, and the speed boost is small for now, but it shows the direction Python is heading toward faster execution without changing the language itself.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
+   "source_title": "Python 3.13: What's New",
+   "version": "3.13",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Read PEP 744 for implementation details, test the JIT on real‑world code, and follow upcoming Python releases for performance improvements and default activation.",
+   "practical_idea": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or using the -X jit flag) and run a CPU‑bound script (e.g., a tight loop or a numeric benchmark) to compare its runtime with and without the JIT."
+  },
+  {
+   "created_at": "2026-12-10T16:14:31+00:00",
+   "category": "FastAPI",
+   "title": "Обзор страницы релиз‑ноутов FastAPI",
+   "summary": "На странице перечислены все версии FastAPI с датами выпуска и типами изменений (features, fixes, breaking changes и т.д.). Представлена хронология релизов от самых ранних до последних, но без подробного описания конкретных изменений.",
+   "explanation": "Это список версий FastAPI и того, какие типы правок в каждой версии были сделаны (новые функции, исправления, серьёзные изменения). Самих деталей о новых возможностях нет – только названия разделов и даты.",
+   "source_url": "https://fastapi.tiangolo.com/release-notes/",
+   "source_title": "FastAPI release notes",
+   "version": "",
+   "status": "требует дальнейшего изучения",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Ознакомиться с отдельными релиз‑ноутами (например, 0.166.0, 0.165.0 и т.д.) для получения конкретных сведений о новых функциях, исправлениях и breaking changes.",
+   "practical_idea": ""
+  },
+  {
+   "created_at": "2026-12-10T16:14:32+00:00",
+   "category": "aiogram",
+   "title": "aiogram – асинхронный Python‑фреймворк для Telegram Bot API",
+   "summary": "aiogram — современный полностью асинхронный фреймворк для создания Telegram‑ботов на Python, построенный на asyncio и aiohttp. Он поддерживает типизацию, роутеры, magic‑фильтры, конечный автомат состояний и middlewares, что делает код бота небольшим и тестируемым. Быстрый старт позволяет написать эхо‑бота в ~30 строках кода.",
+   "explanation": "aiogram помогает писать ботов, которые работают одновременно с другими задачами, без блокировок. Вы описываете, какие сообщения обрабатываются (фильтры), как они группируются (роутеры) и какие шаги диалога нужны (состояния). Всё это написано так, чтобы IDE подсказывала типы и проверяла их.",
+   "source_url": "https://aiogram.dev/",
+   "source_title": "aiogram documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробнее роутеры, magic‑фильтры, FSM и middlewares в официальной документации; попробовать хранить состояния в Redis; реализовать обработку платежей и inline‑режим.",
+   "practical_idea": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить файл bot.py – получите работающий эхо‑бот, который отвечает на /start и повторяет любые сообщения."
+  },
+  {
+   "created_at": "2026-12-10T16:53:32+00:00",
+   "category": "Python",
+   "title": "What’s New In Python 3.13",
+   "summary": "Python 3.13 introduces a greatly improved interactive interpreter with default colourised tracebacks, experimental free‑threaded execution (PEP 703) and a basic JIT compiler (PEP 744). The locals() builtin now has defined mutation semantics, new standard‑library features were added, and several deprecated modules were removed.",
+   "explanation": "In simple terms, Python 3.13 makes the REPL nicer by showing colours, lets you try a version that runs without the global lock, and adds a tiny just‑in‑time compiler for faster code. It also clarifies how locals() works when you change its dictionary and cleans up old, unused modules.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
+   "source_title": "Python 3.13: What's New",
+   "version": "3.13",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить детали PEP 667, PEP 703 и PEP 744, а также руководство «Porting to Python 3.13» для более глубокого понимания изменений и миграции существующего кода.",
+   "practical_idea": "Start the new interactive interpreter (just run python) and deliberately cause an error to see the coloured traceback; then experiment with the free‑threaded mode by running python -X faulthandler (as described in the Free‑threaded CPython docs) to observe any differences."
   }
  ],
  "practice": [
   {
-   "task": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить файл bot.py — получите работающий эхо‑бот, который отвечает на /start и повторяет любые сообщения.",
+   "task": "Установите aiogram (pip install -U aiogram), задайте переменную окружения BOT_TOKEN и запустите пример из раздела Quick start, создав файл bot.py с кодом эхо‑бота. Затем добавьте обработчик, который отвечает на команду /start приветствием.",
    "status": "запланировано",
-   "created_at": "2026-12-10T16:53:36+00:00"
+   "created_at": "2026-12-10T17:39:41+00:00"
   },
   {
-   "task": "Перед обновлением проекта до последней версии проверить детали каждого релиза (например, в официальных примечаниях) и протестировать приложение на совместимость.",
+   "task": "Create a small FastAPI project and upgrade the dependency to 0.166.0 to explore any new features that appear in the documentation or changelog.",
    "status": "запланировано",
-   "created_at": "2026-12-10T16:53:34+00:00"
+   "created_at": "2026-12-10T17:39:40+00:00"
   },
   {
-   "task": "Start the new interactive interpreter (just run python) and deliberately cause an error to see the coloured traceback; then experiment with the free‑threaded mode by running python -X faulthandler (as described in the Free‑threaded CPython docs) to observe any differences.",
+   "task": "Откройте интерактивный интерпретатор Python 3.13, выполните `x = 1; locals()['x'] = 2` и посмотрите, изменилось ли значение `x`; затем попробуйте включить JIT через переменную окружения `PYTHONJIT=1` и измерьте ускорение простого цикла.",
    "status": "запланировано",
-   "created_at": "2026-12-10T16:53:32+00:00"
-  },
-  {
-   "task": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить файл bot.py – получите работающий эхо‑бот, который отвечает на /start и повторяет любые сообщения.",
-   "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
-  },
-  {
-   "task": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or using the -X jit flag) and run a CPU‑bound script (e.g., a tight loop or a numeric benchmark) to compare its runtime with and without the JIT.",
-   "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
-  },
-  {
-   "task": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик /start приветствует пользователя, а второй обработчик копирует полученные сообщения обратно в чат.",
-   "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
-  },
-  {
-   "task": "Ознакомьтесь с полным описанием изменений в разделе release notes для 0.166.0 и попробуйте применить одну из новых функций в небольшом проекте.",
-   "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
-  },
-  {
-   "task": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or the flag documented for PEP 744), run a compute‑heavy script, and compare its execution time with the same script run without the JIT to see the effect.",
-   "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
-  },
-  {
-   "task": "Запустите REPL, включите цветовую подсветку (убедитесь, что переменные PYTHON_COLORS/NO_COLOR не отключают её), затем выполните: \nimport sys, os; os.timerfd_create(os.TFD_TIMER_ABSTIME)  # пример новой функции в os\nи попробуйте включить свободнопоточный режим: \npython -X free_threading script.py\nпосмотрите, как меняется производительность небольшого вычислительного скрипта.",
-   "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
-  },
-  {
-   "task": "Ознакомиться с записью 0.166.0, чтобы понять, какие новые возможности появились, и решить, нужно ли обновлять своё приложение.",
-   "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
-  },
-  {
-   "task": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик /start приветствует пользователя, а второй обработчик копирует полученное сообщение обратно в чат.",
-   "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
-  },
-  {
-   "task": "Откройте интерактивный интерпретатор (python) и выполните несколько команд, чтобы увидеть цветные трассировки ошибок; затем попробуйте запустить Python с переменной окружения PYTHONTHREADS=1, чтобы поэкспериментировать с экспериментальным режимом без GIL.",
-   "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
+   "created_at": "2026-12-10T17:39:38+00:00"
   },
   {
    "task": "Создайте простой эхо‑бот, используя пример из «Quick start»: обработчик команды /start приветствует пользователя, а второй обработчик копирует любые полученные сообщения обратно в чат.",
    "status": "запланировано",
-   "created_at": "2026-12-10T16:52:45+00:00"
+   "created_at": "2026-12-10T17:38:52+00:00"
+  },
+  {
+   "task": "Откройте интерактивный интерпретатор (python) и выполните несколько команд, чтобы увидеть цветные трассировки ошибок; затем попробуйте запустить Python с переменной окружения PYTHONTHREADS=1, чтобы поэкспериментировать с экспериментальным режимом без GIL.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:52+00:00"
+  },
+  {
+   "task": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик /start приветствует пользователя, а второй обработчик копирует полученное сообщение обратно в чат.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:52+00:00"
+  },
+  {
+   "task": "Ознакомиться с записью 0.166.0, чтобы понять, какие новые возможности появились, и решить, нужно ли обновлять своё приложение.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:52+00:00"
+  },
+  {
+   "task": "Запустите REPL, включите цветовую подсветку (убедитесь, что переменные PYTHON_COLORS/NO_COLOR не отключают её), затем выполните: \nimport sys, os; os.timerfd_create(os.TFD_TIMER_ABSTIME)  # пример новой функции в os\nи попробуйте включить свободнопоточный режим: \npython -X free_threading script.py\nпосмотрите, как меняется производительность небольшого вычислительного скрипта.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:52+00:00"
+  },
+  {
+   "task": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or the flag documented for PEP 744), run a compute‑heavy script, and compare its execution time with the same script run without the JIT to see the effect.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:52+00:00"
+  },
+  {
+   "task": "Ознакомьтесь с полным описанием изменений в разделе release notes для 0.166.0 и попробуйте применить одну из новых функций в небольшом проекте.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:52+00:00"
+  },
+  {
+   "task": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик /start приветствует пользователя, а второй обработчик копирует полученные сообщения обратно в чат.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:52+00:00"
+  },
+  {
+   "task": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or using the -X jit flag) and run a CPU‑bound script (e.g., a tight loop or a numeric benchmark) to compare its runtime with and without the JIT.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:51+00:00"
+  },
+  {
+   "task": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить файл bot.py – получите работающий эхо‑бот, который отвечает на /start и повторяет любые сообщения.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:51+00:00"
+  },
+  {
+   "task": "Start the new interactive interpreter (just run python) and deliberately cause an error to see the coloured traceback; then experiment with the free‑threaded mode by running python -X faulthandler (as described in the Free‑threaded CPython docs) to observe any differences.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:51+00:00"
+  },
+  {
+   "task": "Перед обновлением проекта до последней версии проверить детали каждого релиза (например, в официальных примечаниях) и протестировать приложение на совместимость.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:51+00:00"
+  },
+  {
+   "task": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить файл bot.py — получите работающий эхо‑бот, который отвечает на /start и повторяет любые сообщения.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T17:38:51+00:00"
   }
  ]
 }
