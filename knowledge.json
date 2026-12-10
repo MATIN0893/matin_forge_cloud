@@ -1,0 +1,67 @@
+{
+ "version": 1,
+ "knowledge": [
+  {
+   "created_at": "2026-12-10T16:06:33+00:00",
+   "category": "aiogram",
+   "title": "aiogram – asynchronous Python framework for Telegram Bot API",
+   "summary": "aiogram — это современный полностью асинхронный фреймворк на Python для создания Telegram‑ботов, построенный на asyncio и aiohttp. Он предлагает типизированные модели, роутеры, «магические» фильтры, конечный автомат состояний и middlewares, что делает код бота небольшим и удобным для тестирования. Устанавливается через pip и требует Python 3.10+.",
+   "explanation": "aiogram помогает писать ботов для Telegram, используя асинхронный код, так что бот может отвечать быстро и одновременно обрабатывать много сообщений. Встроенные инструменты (фильтры, роутеры, FSM, middlewares) упрощают разделение логики и управление диалогами, а типы данных проверяются автоматически, что снижает количество ошибок.",
+   "source_url": "https://aiogram.dev/",
+   "source_title": "aiogram documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробнее роутеры, фильтры, конечный автомат состояний и middlewares в официальной документации; попробовать развернуть бота через веб‑хуки и подключить хранилище состояний (например, Redis).",
+   "practical_idea": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик /start приветствует пользователя, а второй обработчик копирует полученные сообщения обратно в чат."
+  },
+  {
+   "created_at": "2026-12-10T16:06:31+00:00",
+   "category": "FastAPI Release Notes",
+   "title": "FastAPI 0.166.0 release",
+   "summary": "Версия 0.166.0 FastAPI выпущена 9 декабря 2026 года и помечена как включающая новые функции.",
+   "explanation": "Это обновление FastAPI, которое появилось в конце декабря 2026 года. В списке изменений указано, что в нём есть новые возможности, но детали не приведены.",
+   "source_url": "https://fastapi.tiangolo.com/release-notes/",
+   "source_title": "FastAPI release notes",
+   "version": "0.166.0",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробные примечания к версии 0.166.0, чтобы понять, какие именно функции добавлены, и протестировать их в коде.",
+   "practical_idea": "Ознакомьтесь с полным описанием изменений в разделе release notes для 0.166.0 и попробуйте применить одну из новых функций в небольшом проекте."
+  },
+  {
+   "created_at": "2026-12-10T16:06:29+00:00",
+   "category": "Python",
+   "title": "Experimental Just-In-Time (JIT) Compiler (PEP 744) in Python 3.13",
+   "summary": "Python 3.13 introduces a basic JIT compiler (PEP 744). It is added to CPython but disabled by default, offering modest performance gains that may be expanded in future releases.",
+   "explanation": "A JIT compiler translates Python bytecode into native machine code while the program runs, making hot code paths faster. In 3.13 the feature is experimental: you can turn it on, but it isn’t enabled automatically and the speed boost is currently small.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
+   "source_title": "Python 3.13: What's New",
+   "version": "3.13",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Read PEP 744 for detailed configuration, explore the CPython source to understand current limitations, and test the JIT on real‑world workloads to evaluate performance improvements.",
+   "practical_idea": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or the flag documented for PEP 744), run a compute‑heavy script, and compare its execution time with the same script run without the JIT to see the effect."
+  }
+ ],
+ "practice": [
+  {
+   "task": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик /start приветствует пользователя, а второй обработчик копирует полученные сообщения обратно в чат.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T16:06:33+00:00"
+  },
+  {
+   "task": "Ознакомьтесь с полным описанием изменений в разделе release notes для 0.166.0 и попробуйте применить одну из новых функций в небольшом проекте.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T16:06:31+00:00"
+  },
+  {
+   "task": "Enable the JIT by setting the environment variable PYTHONJIT=1 (or the flag documented for PEP 744), run a compute‑heavy script, and compare its execution time with the same script run without the JIT to see the effect.",
+   "status": "запланировано",
+   "created_at": "2026-12-10T16:06:29+00:00"
+  }
+ ]
+}
