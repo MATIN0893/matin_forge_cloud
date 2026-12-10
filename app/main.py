@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+import time
 from contextlib import asynccontextmanager
 
 import httpx
@@ -26,6 +27,35 @@ logging.basicConfig(
 logger = logging.getLogger("MATIN.FORGE")
 
 MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+
+_github_cache: dict = {"at": 0.0, "data": None}
+
+
+def _github_probe() -> dict:
+    token = os.getenv("GITHUB_TOKEN")
+    if not token:
+        return {"status": "no_token"}
+    now = time.time()
+    cached = _github_cache["data"]
+    if cached and now - _github_cache["at"] < 60:
+        return cached
+    try:
+        response = httpx.get(
+            "https://api.github.com/user",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+            },
+            timeout=5,
+        )
+        if response.status_code == 200:
+            data = {"status": "ok", "username": response.json().get("login", "")}
+        else:
+            data = {"status": f"http_{response.status_code}"}
+    except Exception as e:  # noqa: BLE001 - health must never raise
+        data = {"status": "error", "detail": str(e)[:160]}
+    _github_cache.update({"at": now, "data": data})
+    return data
 
 
 def build_revision() -> str:
@@ -160,6 +190,7 @@ class CommandRequest(BaseModel):
 @app.get("/")
 @app.get("/health")
 async def health():
+    github = await asyncio.to_thread(_github_probe)
     return {
         "status": "ok",
         "service": "matin_forge_cloud",
@@ -167,7 +198,8 @@ async def health():
         "model": MODEL_NAME,
         "telegram": "configured" if bot is not None else "no_token",
         "coding": "enabled",
-        "github": "configured" if os.getenv("GITHUB_TOKEN") else "no_token",
+        "github": github.get("status", "unknown"),
+        "github_user": github.get("username", ""),
     }
 
 
