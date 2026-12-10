@@ -1,6 +1,7 @@
 ﻿"""MATIN FORGE CLOUD — FastAPI service with Groq planning and a Telegram bot."""
 
 import asyncio
+import hmac
 import logging
 import os
 import time
@@ -17,6 +18,7 @@ from app.broker import add_task, get_next_task
 from app.coding_flow import code_cmd, handle_coding_text, sh_cmd, stop_cmd
 from app.command_handler import execute_command
 from app.planner import ask_groq, generate_plan, list_models
+from app.team import run_turn
 
 load_dotenv()
 
@@ -187,6 +189,23 @@ class CommandRequest(BaseModel):
     command: str = Field(min_length=1, max_length=2000)
 
 
+class TeamTurnRequest(BaseModel):
+    kind: str = Field(min_length=1, max_length=32)
+    task: str = Field(default="", max_length=8000)
+    plan: str = Field(default="", max_length=12000)
+    assignment: str = Field(default="", max_length=8000)
+    artifact: str = Field(default="", max_length=60000)
+    transcript: list[str] = Field(default_factory=list, max_length=60)
+    announce: bool = True
+
+
+async def _post_to_group(text: str) -> None:
+    chat_id = os.getenv("GROUP_CHAT_ID")
+    if bot is None or not chat_id:
+        return
+    await bot.send_message(int(chat_id), text[:4000])
+
+
 @app.get("/")
 @app.get("/health")
 async def health():
@@ -246,3 +265,20 @@ async def command(
         raise HTTPException(status_code=401, detail="Invalid API key")
     return {"output": await execute_command(request.command)}
 
+
+@app.post("/team/turn")
+async def team_turn(
+    request: TeamTurnRequest,
+    x_team_key: str | None = Header(default=None, alias="X-Team-Key"),
+):
+    expected = os.getenv("TEAM_KEY")
+    if not expected:
+        raise HTTPException(status_code=403, detail="TEAM_KEY is not configured")
+    if not x_team_key or not hmac.compare_digest(x_team_key, expected):
+        raise HTTPException(status_code=401, detail="Invalid team key")
+    try:
+        return await run_turn(request.model_dump(), post=_post_to_group)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))

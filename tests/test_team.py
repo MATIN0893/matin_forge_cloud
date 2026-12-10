@@ -1,0 +1,122 @@
+import asyncio
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import main, team
+from app.team import FILE_BLOCK_RE, build_messages, run_turn, summarize_for_group
+
+client = TestClient(main.app)
+
+CODE_REPLY = (
+    "Сделал главную и стили.\n\n"
+    "### FILE: index.html\n```html\n<h1>Привет</h1>\n<p>x</p>\n```\n\n"
+    "### FILE: css/style.css\n```css\nbody { margin: 0 }\n```\n\n[СДЕЛАНО]"
+)
+
+
+def test_build_messages_includes_task_plan_and_instruction():
+    msgs = build_messages(
+        {"kind": "execute", "task": "сайт", "plan": "1. шапка", "assignment": "верстка"}
+    )
+    assert msgs[0]["role"] == "system"
+    assert "Матин" in msgs[0]["content"]
+    assert "Forge Cloud" in msgs[0]["content"]
+    assert "сайт" in msgs[1]["content"]
+    assert "верстка" in msgs[1]["content"]
+    assert "[СДЕЛАНО]" in msgs[1]["content"]
+
+
+def test_build_messages_rejects_unknown_kind():
+    with pytest.raises(ValueError):
+        build_messages({"kind": "hack"})
+
+
+def test_summary_lists_files_instead_of_code():
+    summary = summarize_for_group(CODE_REPLY)
+    assert "index.html" in summary and "css/style.css" in summary
+    assert "<h1>" not in summary
+    assert "Сделал главную" in summary
+
+
+def test_file_regex_finds_both_files():
+    found = [m.group("path") for m in FILE_BLOCK_RE.finditer(CODE_REPLY)]
+    assert found == ["index.html", "css/style.css"]
+
+
+def test_run_turn_posts_to_group_and_returns_full_text(monkeypatch):
+    monkeypatch.setattr(team, "chat_sync", lambda *a, **k: CODE_REPLY)
+    posted = []
+
+    async def post(text):
+        posted.append(text)
+
+    result = asyncio.run(run_turn({"kind": "execute", "task": "сайт"}, post=post))
+    assert result["text"] == CODE_REPLY
+    assert result["posted"] is True
+    assert posted and posted[0].startswith("⚒️ Forge Cloud")
+    assert "<h1>" not in posted[0]
+
+
+def test_run_turn_survives_post_failure(monkeypatch):
+    monkeypatch.setattr(team, "chat_sync", lambda *a, **k: "[СОГЛАСЕН]")
+
+    async def post(text):
+        raise RuntimeError("telegram down")
+
+    result = asyncio.run(run_turn({"kind": "review_plan", "task": "t"}, post=post))
+    assert result["text"] == "[СОГЛАСЕН]"
+    assert result["posted"] is False
+
+
+def test_announce_false_stays_silent(monkeypatch):
+    monkeypatch.setattr(team, "chat_sync", lambda *a, **k: "[СОГЛАСЕН]")
+    posted = []
+
+    async def post(text):
+        posted.append(text)
+
+    asyncio.run(run_turn({"kind": "review_plan", "task": "t", "announce": False}, post=post))
+    assert posted == []
+
+
+def test_endpoint_disabled_without_team_key(monkeypatch):
+    monkeypatch.delenv("TEAM_KEY", raising=False)
+    r = client.post("/team/turn", json={"kind": "review_plan", "task": "t"})
+    assert r.status_code == 403
+
+
+def test_endpoint_rejects_wrong_key(monkeypatch):
+    monkeypatch.setenv("TEAM_KEY", "secret")
+    r = client.post(
+        "/team/turn",
+        json={"kind": "review_plan", "task": "t"},
+        headers={"X-Team-Key": "nope"},
+    )
+    assert r.status_code == 401
+    r = client.post("/team/turn", json={"kind": "review_plan", "task": "t"})
+    assert r.status_code == 401
+
+
+def test_endpoint_happy_path(monkeypatch):
+    monkeypatch.setenv("TEAM_KEY", "secret")
+    monkeypatch.setattr(team, "chat_sync", lambda *a, **k: "[СОГЛАСЕН]\nок")
+    r = client.post(
+        "/team/turn",
+        json={"kind": "review_plan", "task": "сайт", "plan": "1. шапка"},
+        headers={"X-Team-Key": "secret"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["role"] == "forge"
+    assert body["text"].startswith("[СОГЛАСЕН]")
+
+
+def test_endpoint_unknown_kind_is_422(monkeypatch):
+    monkeypatch.setenv("TEAM_KEY", "secret")
+    r = client.post(
+        "/team/turn",
+        json={"kind": "hack", "task": "t"},
+        headers={"X-Team-Key": "secret"},
+    )
+    assert r.status_code == 422

@@ -21,6 +21,8 @@
         sync: false
       - key: FORGE_API_KEY
         sync: false
+      - key: TEAM_KEY
+        sync: false
       - key: GITHUB_TOKEN
         sync: false
       - key: MATIN_ALLOWED_USER_IDS
