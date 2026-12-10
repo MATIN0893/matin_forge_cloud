@@ -120,3 +120,31 @@ def test_endpoint_unknown_kind_is_422(monkeypatch):
         headers={"X-Team-Key": "secret"},
     )
     assert r.status_code == 422
+
+
+def test_knowledge_exchange_prompt_is_supported():
+    msgs = build_messages({"kind": "knowledge_exchange", "task": "\u043e\u0431\u043c\u0435\u043d"})
+    assert "\u043e\u0431\u043c\u0435\u043d" in msgs[1]["content"].lower()
+
+
+def test_team_context_limits_are_bounded():
+    from app import team
+    assert team.MAX_TRANSCRIPT_CHARS <= 4000
+    assert team.MAX_ARTIFACT_CHARS <= 16000
+
+
+
+def test_generate_retries_413_with_compact_context(monkeypatch):
+    calls = []
+    def fake_chat(messages, temperature, max_tokens, timeout):
+        calls.append((messages, max_tokens))
+        if len(calls) == 1:
+            raise RuntimeError("Groq API error 413: Request too large for model")
+        return "compact retry succeeded"
+    monkeypatch.setattr(team, "chat_sync", fake_chat)
+    messages = [{"role": "user", "content": "x" * 12000}]
+    result = asyncio.run(team._generate(messages, "execute"))
+    assert result == "compact retry succeeded"
+    assert len(calls) == 2
+    assert calls[1][1] == 1200
+    assert len(calls[1][0][0]["content"]) < len(messages[0]["content"])
