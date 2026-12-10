@@ -6,7 +6,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from app import kb_sync, knowledge, learning
-from app.owner import owner_chat_id
+from app.owner import owner_chat_id, owner_username
 
 logger = logging.getLogger("MATIN.FORGE.SCHEDULER")
 
@@ -39,10 +39,29 @@ def weekly_due(now: datetime) -> bool:
     return now - last >= timedelta(days=6, hours=20)
 
 
-async def send_to_owner(bot, text: str) -> bool:
+async def _resolve_owner_chat(bot) -> int | None:
     chat_id = owner_chat_id()
+    if chat_id:
+        return chat_id
+    cached = knowledge.get_meta("owner_chat_id", "")
+    if cached.lstrip("-").isdigit():
+        return int(cached)
+    username = owner_username()
+    if bot is None or not username:
+        return None
+    try:
+        chat = await bot.get_chat(f"@{username}")
+    except Exception:  # noqa: BLE001 - owner may not have started the bot yet
+        logger.warning("Не удалось определить чат владельца @%s.", username)
+        return None
+    knowledge.set_meta("owner_chat_id", str(chat.id))
+    return int(chat.id)
+
+
+async def send_to_owner(bot, text: str) -> bool:
+    chat_id = await _resolve_owner_chat(bot)
     if bot is None or not chat_id:
-        logger.warning("Владелец не задан: отчёт не отправлен.")
+        logger.warning("Владелец не задан: сообщение не отправлено.")
         return False
     chunk = 3800
     for i in range(0, len(text), chunk):

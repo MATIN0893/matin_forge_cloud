@@ -20,7 +20,7 @@ from app import kb_sync, knowledge, learning
 from app.broker import add_task, get_next_task
 from app.coding_flow import code_cmd, handle_coding_text, sh_cmd, stop_cmd
 from app.command_handler import execute_command
-from app.owner import is_owner, owner_chat_id
+from app.owner import is_owner, owner_chat_id, owner_username
 from app.planner import ask_groq, generate_plan, list_models
 from app.scheduler import learning_enabled, learning_scheduler
 from app.team import run_turn
@@ -144,7 +144,8 @@ async def models_cmd(message: types.Message):
 
 
 def _owner_only(message: types.Message) -> bool:
-    return bool(message.from_user and is_owner(message.from_user.id))
+    user = message.from_user
+    return bool(user and is_owner(user.id, user.username))
 
 
 @dp.message(Command("learn"))
@@ -317,7 +318,7 @@ async def health():
         "telegram": "configured" if bot is not None else "no_token",
         "coding": "enabled",
         "learning": "enabled" if learning_enabled() else "disabled",
-        "owner": "configured" if owner_chat_id() else "missing",
+        "owner": "configured" if (owner_chat_id() or owner_username()) else "missing",
         **kb,
         "github": github.get("status", "unknown"),
         "github_user": github.get("username", ""),

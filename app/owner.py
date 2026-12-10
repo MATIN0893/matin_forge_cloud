@@ -2,6 +2,8 @@
 
 import os
 
+DEFAULT_OWNER_USERNAME = "MATIN_0893"
+
 
 def _parse_ids(*names: str) -> list[int]:
     ids: list[int] = []
@@ -24,8 +26,15 @@ def owner_ids() -> set[int]:
     return set(explicit) if explicit else allowed_ids()
 
 
-def is_owner(user_id: int | None) -> bool:
-    return user_id is not None and int(user_id) in owner_ids()
+def owner_username() -> str:
+    return (os.getenv("MATIN_OWNER_USERNAME", DEFAULT_OWNER_USERNAME) or "").lstrip("@").lower()
+
+
+def is_owner(user_id: int | None, username: str | None = None) -> bool:
+    if user_id is not None and int(user_id) in owner_ids():
+        return True
+    expected = owner_username()
+    return bool(expected and username and username.lstrip("@").lower() == expected)
 
 
 def is_allowed(user_id: int | None) -> bool:
