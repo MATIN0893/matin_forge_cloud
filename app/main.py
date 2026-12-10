@@ -1,9 +1,10 @@
-﻿"""MATIN FORGE CLOUD — FastAPI service with Groq planning and a Telegram bot."""
+"""MATIN FORGE CLOUD — FastAPI service with Groq planning and a Telegram bot."""
 
 import asyncio
 import hmac
 import logging
 import os
+import re
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -93,6 +94,53 @@ def _create_bot() -> Bot | None:
 
 bot = _create_bot()
 dp = Dispatcher()
+_bot_username = (os.getenv("TELEGRAM_BOT_USERNAME") or "").lstrip("@").casefold()
+
+
+def _mentions_bot(text: str | None, username: str) -> bool:
+    username = (username or "").lstrip("@").casefold()
+    return bool(
+        username
+        and text
+        and re.search(rf"(?<![\w])@{re.escape(username)}(?![\w])", text, re.IGNORECASE)
+    )
+
+
+def _telegram_message_allowed(message: types.Message, bot_username: str | None = None) -> bool:
+    user = message.from_user
+    if user is None or not is_owner(user.id, user.username):
+        return False
+    chat = message.chat
+    if chat.type == "private":
+        return True
+    group_id = (os.getenv("GROUP_CHAT_ID") or "").strip()
+    if chat.type not in {"group", "supergroup"} or not group_id or str(chat.id) != group_id:
+        return False
+    username = (bot_username or _bot_username).lstrip("@").casefold()
+    return _mentions_bot(message.text, username)
+
+
+class TelegramAccessMiddleware:
+    """Silence all unaddressed/non-owner Telegram updates before handlers run."""
+
+    async def __call__(self, handler, event: types.Message, data: dict):
+        global _bot_username
+        username = _bot_username
+        if event.chat.type in {"group", "supergroup"} and not username:
+            api_bot = data.get("bot") or bot
+            if api_bot is not None:
+                try:
+                    me = await api_bot.get_me()
+                    _bot_username = (me.username or "").lstrip("@").casefold()
+                    username = _bot_username
+                except Exception:
+                    logger.exception("Не удалось определить username бота; групповые сообщения заблокированы.")
+        if not _telegram_message_allowed(event, username):
+            return None
+        return await handler(event, data)
+
+
+dp.message.outer_middleware(TelegramAccessMiddleware())
 
 
 @dp.message(Command("start"))
@@ -249,7 +297,6 @@ async def lifespan(app: FastAPI):
     scheduler_task = None
     if bot is not None:
         polling_task = asyncio.create_task(dp.start_polling(bot))
-        asyncio.create_task(_notify_startup())
         scheduler_task = asyncio.create_task(learning_scheduler(bot))
     yield
     for task in (polling_task, scheduler_task):
