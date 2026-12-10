@@ -6,6 +6,8 @@ import logging
 import os
 import time
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from html import escape
 
 import httpx
 from aiogram import Bot, Dispatcher, types
@@ -14,10 +16,13 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from app import kb_sync, knowledge, learning
 from app.broker import add_task, get_next_task
 from app.coding_flow import code_cmd, handle_coding_text, sh_cmd, stop_cmd
 from app.command_handler import execute_command
+from app.owner import is_owner
 from app.planner import ask_groq, generate_plan, list_models
+from app.scheduler import learning_enabled, learning_scheduler
 from app.team import run_turn
 
 load_dotenv()
@@ -64,6 +69,16 @@ def build_revision() -> str:
     return (os.getenv("RENDER_GIT_COMMIT") or os.getenv("GIT_COMMIT") or "dev")[:12]
 
 
+async def _send_html(message: types.Message, text: str) -> None:
+    chunk = 3800
+    for i in range(0, len(text), chunk):
+        part = text[i : i + chunk]
+        try:
+            await message.answer(part, parse_mode="HTML")
+        except Exception:
+            await message.answer(part)
+
+
 def _create_bot() -> Bot | None:
     token = os.getenv("TELEGRAM_BOT_TOKEN")
     if not token:
@@ -87,13 +102,17 @@ async def start_cmd(message: types.Message):
 
 @dp.message(Command("status"))
 async def status_cmd(message: types.Message):
+    stats = knowledge.stats()
     await message.answer(
         "🧠 MATIN FORGE CLOUD — на связи!\n\n"
         f"• Хост: Render (24/7)\n"
         f"• Модель: {MODEL_NAME}\n"
         f"• Ревизия: {build_revision()}\n"
+        f"• База знаний: {stats['knowledge']} записей, практик: {stats['practice']}\n"
+        f"• Обучение: {'включено' if learning_enabled() else 'выключено'}\n"
         f"• Статус: активен\n\n"
-        "Кодинг: /code <задача>, /sh <команда>, /stop — отмена"
+        "Кодинг: /code <задача>, /sh <команда>, /stop — отмена\n"
+        "Обучение: /learn, /knowledge [запрос], /report"
     )
 
 
@@ -122,6 +141,72 @@ async def models_cmd(message: types.Message):
     except httpx.HTTPError as e:
         reply = f"⚠️ Ошибка подключения к Groq: {e}"
     await message.answer(reply)
+
+
+def _owner_only(message: types.Message) -> bool:
+    return bool(message.from_user and is_owner(message.from_user.id))
+
+
+@dp.message(Command("learn"))
+async def learn_cmd(message: types.Message):
+    if not _owner_only(message):
+        await message.answer("⛔ Обучение доступно только владельцу.")
+        return
+    status_msg = await message.answer("🧠 Запускаю цикл обучения...")
+    try:
+        result = await asyncio.to_thread(learning.run_daily_cycle)
+        await asyncio.to_thread(kb_sync.push)
+        text = learning.format_daily(result)
+        await _send_html(message, text)
+    except Exception as e:  # noqa: BLE001 - report exact failure to owner
+        await status_msg.edit_text(f"⚠️ Цикл обучения не выполнен: {e}")
+        return
+    try:
+        await status_msg.delete()
+    except Exception:
+        pass
+
+
+@dp.message(Command("knowledge"))
+async def knowledge_cmd(message: types.Message):
+    if not _owner_only(message):
+        await message.answer("⛔ База знаний доступна только владельцу.")
+        return
+    query = (message.text or "").partition(" ")[2].strip()
+    entries = knowledge.search_knowledge(query, limit=10)
+    if not entries:
+        await message.answer("В базе знаний пока нет подходящих записей.")
+        return
+    lines = ["📚 <b>MATIN FORGE KNOWLEDGE BASE</b>", ""]
+    for e in entries:
+        lines.append(
+            f"• <b>{escape(e['title'])}</b> [{escape(e['category'])}] — "
+            f"{escape(e['status'])}, уровень {e['level']}"
+        )
+        lines.append(f"  {escape(e['summary'][:240])}")
+        if e["source_url"]:
+            lines.append(f"  {escape(e['source_url'])}")
+    await _send_html(message, "\n".join(lines))
+
+
+@dp.message(Command("report"))
+async def report_cmd(message: types.Message):
+    if not _owner_only(message):
+        await message.answer("⛔ Отчёт доступен только владельцу.")
+        return
+    status_msg = await message.answer("📊 Формирую еженедельный отчёт...")
+    try:
+        report = await asyncio.to_thread(learning.weekly_report)
+        await asyncio.to_thread(kb_sync.push)
+        knowledge.set_meta("last_weekly_report", datetime.now(timezone.utc).isoformat(timespec="seconds"))
+        await _send_html(message, report)
+    except Exception as e:  # noqa: BLE001 - report exact failure to owner
+        await status_msg.edit_text(f"⚠️ Отчёт не сформирован: {e}")
+        return
+    try:
+        await status_msg.delete()
+    except Exception:
+        pass
 
 
 @dp.message()
@@ -160,16 +245,19 @@ async def _notify_startup() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     polling_task = None
+    scheduler_task = None
     if bot is not None:
         polling_task = asyncio.create_task(dp.start_polling(bot))
         asyncio.create_task(_notify_startup())
+        scheduler_task = asyncio.create_task(learning_scheduler(bot))
     yield
-    if polling_task is not None:
-        polling_task.cancel()
-        try:
-            await polling_task
-        except asyncio.CancelledError:
-            pass
+    for task in (polling_task, scheduler_task):
+        if task is not None:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
     if bot is not None:
         await bot.session.close()
 
@@ -210,6 +298,7 @@ async def _post_to_group(text: str) -> None:
 @app.get("/health")
 async def health():
     github = await asyncio.to_thread(_github_probe)
+    stats = await asyncio.to_thread(knowledge.stats)
     return {
         "status": "ok",
         "service": "matin_forge_cloud",
@@ -217,6 +306,11 @@ async def health():
         "model": MODEL_NAME,
         "telegram": "configured" if bot is not None else "no_token",
         "coding": "enabled",
+        "learning": "enabled" if learning_enabled() else "disabled",
+        "knowledge": stats["knowledge"],
+        "practice": stats["practice"],
+        "last_daily_run": knowledge.get_meta("last_daily_run", ""),
+        "last_weekly_report": knowledge.get_meta("last_weekly_report", ""),
         "github": github.get("status", "unknown"),
         "github_user": github.get("username", ""),
     }

@@ -27,6 +27,10 @@
         sync: false
       - key: MATIN_ALLOWED_USER_IDS
         sync: false
+      - key: MATIN_OWNER_ID
+        sync: false
+      - key: MATIN_LEARNING_ENABLED
+        value: "1"
       - key: MATIN_WORKSPACE_DIR
         value: /tmp/matin-workspace
 
