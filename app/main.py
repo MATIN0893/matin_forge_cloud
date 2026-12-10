@@ -13,6 +13,7 @@ from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from app.broker import add_task, get_next_task
+from app.coding_flow import code_cmd, handle_coding_text, sh_cmd, stop_cmd
 from app.command_handler import execute_command
 from app.planner import ask_groq, generate_plan, list_models
 
@@ -55,12 +56,28 @@ async def start_cmd(message: types.Message):
 @dp.message(Command("status"))
 async def status_cmd(message: types.Message):
     await message.answer(
-        "⚒️ MATIN FORGE CLOUD В СТРОЮ!\n\n"
-        f"• 🌐 Хост: Render (24/7)\n"
-        f"• 🧠 Модель: {MODEL_NAME}\n"
-        f"• 📦 Ревизия: {build_revision()}\n"
-        f"• ⚡ Статус: Активен"
+        "🧠 MATIN FORGE CLOUD — на связи!\n\n"
+        f"• Хост: Render (24/7)\n"
+        f"• Модель: {MODEL_NAME}\n"
+        f"• Ревизия: {build_revision()}\n"
+        f"• Статус: активен\n\n"
+        "Кодинг: /code <задача>, /sh <команда>, /stop — отмена"
     )
+
+
+@dp.message(Command("code"))
+async def code_command(message: types.Message):
+    await code_cmd(message)
+
+
+@dp.message(Command("sh"))
+async def sh_command(message: types.Message):
+    await sh_cmd(message)
+
+
+@dp.message(Command("stop"))
+async def stop_command(message: types.Message):
+    await stop_cmd(message)
 
 
 @dp.message(Command("models"))
@@ -78,6 +95,8 @@ async def models_cmd(message: types.Message):
 @dp.message()
 async def handle_message(message: types.Message):
     if not message.text:
+        return
+    if await handle_coding_text(message):
         return
     status_msg = await message.answer("⏳ Генерирую ответ...")
     try:
@@ -147,6 +166,8 @@ async def health():
         "revision": build_revision(),
         "model": MODEL_NAME,
         "telegram": "configured" if bot is not None else "no_token",
+        "coding": "enabled",
+        "github": "configured" if os.getenv("GITHUB_TOKEN") else "no_token",
     }
 
 

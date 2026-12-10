@@ -21,4 +21,10 @@
         sync: false
       - key: FORGE_API_KEY
         sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: MATIN_ALLOWED_USER_IDS
+        sync: false
+      - key: MATIN_WORKSPACE_DIR
+        value: /tmp/matin-workspace
 

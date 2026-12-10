@@ -4,10 +4,13 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# Install system dependencies
+# Install system dependencies (git is required by the coding agent)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential && \
+    build-essential git ca-certificates && \
     rm -rf /var/lib/apt/lists/*
+
+# Coder workspace lives in /tmp so the non-root user can write to it
+ENV MATIN_WORKSPACE_DIR=/tmp/matin-workspace
 
 # Create a non‑root user
 RUN useradd -m appuser

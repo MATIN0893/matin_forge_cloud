@@ -6,7 +6,8 @@ Asynchronous FastAPI service that generates step-by-step plans with the Groq API
 - **Planner** – `/plan` returns a Groq-generated plan.
 - **Task Broker** – in-memory async queue for task descriptions.
 - **Command Handler** – runtime command execution behind an API key.
-- **Telegram bot** – `/start`, `/status`, `/models` and free-text replies.
+- **Coding agent** – `/code` and `/sh`: real terminal, files, git, tests and GitHub push.
+- **Telegram bot** – `/start`, `/status`, `/models`, `/code`, `/sh`, `/stop` and free-text replies.
 - **Docker + Render** – `Dockerfile` and `render.yaml` included.
 - **CI** – ruff + pytest on every push, plus a 10-minute keepalive ping.
 
@@ -35,7 +36,10 @@ API: `http://127.0.0.1:8000` (`/docs` for OpenAPI).
 | `/start` | Greeting. |
 | `/status` | Host, model, revision and state. |
 | `/models` | Models available to the Groq key. |
-| any text | Groq answer. |
+| `/code [owner/repo] <task>` | Coding agent: writes code, runs it, tests it, commits and pushes. |
+| `/sh <command>` | Runs a shell command in the persistent coder workspace. |
+| `/stop` | Stops the running coding task. |
+| any text | Groq answer; "напиши…/создай…" starts the coding agent. |
 
 On startup the bot posts a short "в строю" message to `GROUP_CHAT_ID` when that variable is set.
 
@@ -48,11 +52,16 @@ On startup the bot posts a short "в строю" message to `GROUP_CHAT_ID` when
 | `TELEGRAM_BOT_TOKEN` | no | Enables the Telegram bot. |
 | `GROUP_CHAT_ID` | no | Chat that receives the startup message. |
 | `FORGE_API_KEY` | for `/command` | Guards command execution. |
+| `GITHUB_TOKEN` | for push | PAT with `Contents: Read & Write` (classic: `repo`). |
+| `MATIN_ALLOWED_USER_IDS` | no | Comma-separated Telegram user ids allowed to use `/code` and `/sh`; empty allows everyone. |
+| `MATIN_CODING_MAX_STEPS` | no | Coding-loop steps, default 18. |
+| `MATIN_CODING_TIMEOUT` | no | Whole-task timeout in seconds, default 900. |
+| `MATIN_WORKSPACE_DIR` | no | Coder workspace root, default `/tmp/matin-workspace`. |
 
 ## Deploy on Render
 1. Push to `main`; Render auto-deploys the web service `matin-forge-cloud`.
-2. Set `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN`, `GROUP_CHAT_ID`, `FORGE_API_KEY` in **Environment**.
-3. Health check path is `/health`; `/health` also reports `revision` so a deploy can be verified.
+2. Set `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN`, `GROUP_CHAT_ID`, `FORGE_API_KEY`, `GITHUB_TOKEN` in **Environment**.
+3. Health check path is `/health`; `/health` also reports `revision` and coding/GitHub state so a deploy can be verified.
 
 ## Tests
 ```bash

@@ -78,6 +78,46 @@ async def generate_plan(prompt: str) -> str:
     return await _chat(SYSTEM_PLANNER, prompt)
 
 
+def chat_sync(
+    messages: list[dict],
+    temperature: float = 0.2,
+    max_tokens: int = 4096,
+    timeout: float = 60.0,
+) -> str:
+    """Synchronous multi-turn chat (used by the coding agent behind asyncio.to_thread)."""
+    key = _api_key()
+    if not key:
+        raise RuntimeError("GROQ_API_KEY is not set in environment")
+
+    last_error = ""
+    with httpx.Client(timeout=timeout) as client:
+        for model in _model_chain():
+            payload = {
+                "model": model,
+                "messages": messages,
+                "temperature": temperature,
+                "max_tokens": max_tokens,
+            }
+            response = client.post(
+                _endpoint(),
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                json=payload,
+            )
+            if response.status_code == 404 or "model_not_found" in response.text:
+                last_error = f"Groq API error {response.status_code}: {response.text[:200]}"
+                continue
+            if response.status_code != 200:
+                raise RuntimeError(
+                    f"Groq API error {response.status_code}: {response.text[:200]}"
+                )
+            choices = response.json().get("choices", [])
+            if not choices:
+                raise RuntimeError("No choices returned from Groq API")
+            return choices[0]["message"]["content"].strip()
+
+    raise RuntimeError(last_error or "No Groq model available for this key")
+
+
 async def ask_groq(prompt: str) -> str:
     """Answer a general question with the configured Groq model."""
     return await _chat(SYSTEM_ASSISTANT, prompt)
