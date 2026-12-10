@@ -8,8 +8,9 @@ import threading
 
 from aiogram import types
 
-from app.coding_agent import extract_repo, is_coding_intent, run_coding_task
+from app.coding_agent import is_coding_intent, run_coding_task
 from app.coding_workspace import CodingWorkspace, truncate_output
+from app.repo_resolver import resolve_repo
 
 logger = logging.getLogger("MATIN.FORGE.CODING")
 
@@ -17,12 +18,26 @@ MAX_TG = 4000
 CODING_TIMEOUT = float(os.getenv("MATIN_CODING_TIMEOUT", "900"))
 SH_TIMEOUT = int(os.getenv("MATIN_SH_TIMEOUT", "90"))
 
+DIRECT_PUSH_RE = re.compile(r"(?i)\b(напрямую|в\s+main|в\s+master|без\s+pr|без\s+пулл|без\s+ревью|пуш\s+в\s+основн)\b")
+
 _running: dict[int, threading.Event] = {}
 
 WANTS_PUBLISH_RE = re.compile(
     r"(?i)\b(запуш\w*|пуш|push|закоммит\w*|коммит\w*|commit|репозитор\w*|"
     r"github|задеплой\w*|деплой\w*|deploy|опубликуй\w*)\b"
 )
+
+
+def _default_branch(repo: str) -> str:
+    from github import Github
+
+    token = os.getenv("GITHUB_TOKEN", "")
+    if not token or not repo:
+        return ""
+    try:
+        return Github(token).get_repo(repo).default_branch
+    except Exception:
+        return ""
 
 
 def _allowed_users() -> set[int]:
@@ -86,6 +101,7 @@ async def run_coding_flow(
     branch: str = "",
     publish=None,
     status: types.Message | None = None,
+    auto_repo: bool = False,
 ):
     if not is_allowed(message):
         await message.answer("⛔ Кодинг-агент доступен только разрешённым пользователям.")
@@ -101,8 +117,21 @@ async def run_coding_flow(
         return
 
     branch = (branch or os.getenv("MATIN_CODING_BRANCH", "main")).strip() or "main"
+    extra_context = ""
+    if auto_repo and not repo:
+        resolved = await asyncio.to_thread(resolve_repo, task_text)
+        repo = resolved.get("repo", "")
+        branch = resolved.get("base_branch") or branch
+        extra_context = resolved.get("context", "")
+        logger.info("repo resolved: %s (%s)", repo or "new", resolved.get("source"))
+    elif repo:
+        default = await asyncio.to_thread(_default_branch, repo)
+        if default:
+            branch = default
+
+    create_pr = bool(repo) and not DIRECT_PUSH_RE.search(task_text)
     if publish is None:
-        publish = bool(WANTS_PUBLISH_RE.search(task_text))
+        publish = bool(WANTS_PUBLISH_RE.search(task_text)) or bool(repo) or auto_repo
     allow_push = bool(repo) or bool(publish)
 
     event = threading.Event()
@@ -135,6 +164,9 @@ async def run_coding_flow(
                 task_text,
                 repo=repo,
                 branch=branch,
+                base_branch=branch,
+                create_pr=create_pr,
+                extra_context=extra_context,
                 notify=notify,
                 token=os.getenv("GITHUB_TOKEN", ""),
                 allow_push=allow_push,
@@ -217,5 +249,5 @@ async def handle_coding_text(message: types.Message) -> bool:
         return False
     if not is_allowed(message):
         return False
-    await run_coding_flow(message, text, repo=extract_repo(text))
+    await run_coding_flow(message, text, auto_repo=True)
     return True
