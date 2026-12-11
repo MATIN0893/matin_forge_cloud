@@ -148,3 +148,33 @@ def test_generate_retries_413_with_compact_context(monkeypatch):
     assert len(calls) == 2
     assert calls[1][1] == 1200
     assert len(calls[1][0][0]["content"]) < len(messages[0]["content"])
+
+
+# ---------- Forge не вмешивается в чужие команды в группе ----------
+
+from types import SimpleNamespace as NS
+
+
+class _Bot:
+    async def me(self):
+        return NS(id=777, username="Forge_Test_Bot")
+
+
+def _msg(text, chat_type="supergroup", reply_from=None):
+    reply = NS(from_user=NS(id=reply_from)) if reply_from else None
+    return NS(text=text, chat=NS(type=chat_type), bot=_Bot(), reply_to_message=reply)
+
+
+def test_group_ignores_team_command_and_plain_text():
+    assert asyncio.run(main.addressed_to_me(_msg("/team сделай сайт"))) is False
+    assert asyncio.run(main.addressed_to_me(_msg("сделай сайт и запушь"))) is False
+
+
+def test_group_answers_when_mentioned_or_replied():
+    assert asyncio.run(main.addressed_to_me(_msg("@forge_test_bot привет"))) is True
+    assert asyncio.run(main.addressed_to_me(_msg("а это как?", reply_from=777))) is True
+    assert asyncio.run(main.addressed_to_me(_msg("а это как?", reply_from=1))) is False
+
+
+def test_private_chat_always_answered():
+    assert asyncio.run(main.addressed_to_me(_msg("привет", chat_type="private"))) is True

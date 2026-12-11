@@ -258,9 +258,33 @@ async def report_cmd(message: types.Message):
         pass
 
 
+async def addressed_to_me(message: types.Message) -> bool:
+    """В группе отвечаем только на обращение: упоминание или ответ на нашу реплику.
+
+    Команды (/team и др.) сюда не доходят: у них свои обработчики, а чужие команды игнорируем.
+    """
+    chat_type = getattr(message.chat, "type", "private")
+    if chat_type == "private":
+        return True
+    text = message.text or ""
+    if text.startswith("/"):
+        return False
+    try:
+        me = await message.bot.me()
+    except Exception:  # noqa: BLE001 - не знаем, кто мы: лучше промолчать
+        return False
+    username = (me.username or "").lower()
+    if username and f"@{username}" in text.lower():
+        return True
+    reply = message.reply_to_message
+    return bool(reply and reply.from_user and reply.from_user.id == me.id)
+
+
 @dp.message()
 async def handle_message(message: types.Message):
     if not message.text:
+        return
+    if not await addressed_to_me(message):
         return
     if await handle_coding_text(message):
         return
