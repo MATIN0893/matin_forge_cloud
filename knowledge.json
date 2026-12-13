@@ -2,6 +2,36 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-13T20:58:13+00:00",
+   "category": "Render",
+   "title": "Render Documentation Overview",
+   "summary": "Render provides a comprehensive platform for deploying and scaling applications, offering services such as web services, static sites, background workers, databases, and workflows. The documentation includes quickstarts, service type guides, infrastructure‑as‑code tools, monitoring, and integrations, all accessible via web pages, Markdown files, and a CLI/API.",
+   "explanation": "In simple terms, Render is a cloud service where you can put your code and it will run it for you. Their docs explain how to set up different kinds of apps (like websites or APIs), store data, run tasks, and keep everything monitored, using guides, examples, and command‑line tools.",
+   "source_url": "https://render.com/docs",
+   "source_title": "Render documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Review the detailed guides for specific service types (e.g., Web Services, Background Workers, Render Postgres) and explore the infrastructure‑as‑code Blueprint and Terraform provider documentation.",
+   "practical_idea": "Follow the \"Ship your first app\" quickstart to deploy a simple static site (e.g., a Hugo or Next.js site) on Render and connect a custom domain."
+  },
+  {
+   "created_at": "2026-12-13T20:58:11+00:00",
+   "category": "GitHub",
+   "title": "GitHub Copilot in VS Code – November 2026 release",
+   "summary": "В декабре 2026 года в changelog отмечен релиз GitHub Copilot в Visual Studio Code. Это обновление входит в серию нововведений Copilot за ноябрь 2026 года и доступно для пользователей VS Code.",
+   "explanation": "GitHub Copilot теперь можно включить прямо в редакторе VS Code, получая подсказки кода от ИИ во время написания. Это упрощает работу, так как подсказки появляются в реальном времени внутри привычного инструмента разработки.",
+   "source_url": "https://github.blog/changelog/",
+   "source_title": "GitHub changelog",
+   "version": "November 2026",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить другие нововведения Copilot в том же месяце (например, Copilot в JetBrains, улучшения отчётности использования и новые модели).",
+   "practical_idea": "Установите расширение GitHub Copilot в VS Code и попробуйте написать небольшую функцию, наблюдая за предложениями кода от Copilot."
+  },
+  {
    "created_at": "2026-12-13T00:58:02+00:00",
    "category": "Release Notes",
    "title": "FastAPI 0.168.0 Release",
@@ -273,6 +303,16 @@
   }
  ],
  "practice": [
+  {
+   "task": "Follow the \"Ship your first app\" quickstart to deploy a simple static site (e.g., a Hugo or Next.js site) on Render and connect a custom domain.",
+   "status": "запланировано",
+   "created_at": "2026-12-13T20:58:13+00:00"
+  },
+  {
+   "task": "Установите расширение GitHub Copilot в VS Code и попробуйте написать небольшую функцию, наблюдая за предложениями кода от Copilot.",
+   "status": "запланировано",
+   "created_at": "2026-12-13T20:58:11+00:00"
+  },
   {
    "task": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик команды /start приветствует пользователя, а второй обработчик копирует любые полученные сообщения обратно в чат.",
    "status": "запланировано",
