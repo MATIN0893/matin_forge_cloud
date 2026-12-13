@@ -2,6 +2,36 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-13T00:58:02+00:00",
+   "category": "Release Notes",
+   "title": "FastAPI 0.168.0 Release",
+   "summary": "The most recent FastAPI version is 0.168.0, released on 2026-12-11. This release is categorized under “Features”, indicating new functionality was added. Earlier releases in the list include a mix of features, fixes, and breaking changes.",
+   "explanation": "FastAPI just published version 0.168.0 on December 11 2026. The release note label “Features” means the update brings new capabilities rather than just bug fixes or breaking changes.",
+   "source_url": "https://fastapi.tiangolo.com/release-notes/",
+   "source_title": "FastAPI release notes",
+   "version": "0.168.0",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Read the detailed feature list for 0.168.0 on the FastAPI release‑notes page and test the new functionality in a sample project.",
+   "practical_idea": "Upgrade your project to FastAPI 0.168.0 (e.g., pip install -U fastapi) and explore the new features described in the official release notes."
+  },
+  {
+   "created_at": "2026-12-13T00:58:01+00:00",
+   "category": "Python",
+   "title": "Experimental Just-In-Time (JIT) Compiler in Python 3.13",
+   "summary": "Python 3.13 introduces a basic JIT compiler (PEP 744). It is added to CPython but is disabled by default, with modest performance gains for now. Future releases aim to improve its impact.",
+   "explanation": "A JIT compiler translates Python bytecode into machine code while the program runs, making code execute faster. In 3.13 the feature exists but you have to turn it on manually; otherwise Python works as before.",
+   "source_url": "https://docs.python.org/3/whatsnew/3.13.html",
+   "source_title": "Python 3.13: What's New",
+   "version": "3.13",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить PEP 744 для подробностей о включении и настройке JIT‑компилятора, а также следить за будущими улучшениями в последующих версиях Python.",
+   "practical_idea": ""
+  },
+  {
    "created_at": "2026-12-12T04:57:53+00:00",
    "category": "Render",
    "title": "Обзор документации Render",
@@ -243,6 +273,16 @@
   }
  ],
  "practice": [
+  {
+   "task": "Создать простой эхо‑бот по примеру из быстрой стартовой инструкции: обработчик команды /start приветствует пользователя, а второй обработчик копирует любые полученные сообщения обратно в чат.",
+   "status": "запланировано",
+   "created_at": "2026-12-13T00:58:04+00:00"
+  },
+  {
+   "task": "Upgrade your project to FastAPI 0.168.0 (e.g., pip install -U fastapi) and explore the new features described in the official release notes.",
+   "status": "запланировано",
+   "created_at": "2026-12-13T00:58:02+00:00"
+  },
   {
    "task": "Создать и задеплоить простой статический сайт через Render, используя быстрый старт и подключив собственный репозиторий GitHub.",
    "status": "запланировано",
