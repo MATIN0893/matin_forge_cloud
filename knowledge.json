@@ -2,6 +2,36 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-15T21:24:42+00:00",
+   "category": "Render",
+   "title": "Infrastructure-as-code with Render Blueprints",
+   "summary": "Render предоставляет возможность управлять многосервисной архитектурой через один YAML‑файл – Blueprint. В Blueprint описываются сервисы, их настройки и зависимости, а также можно использовать Terraform‑провайдер для автоматизации. Это упрощает развертывание и поддержание инфраструктуры в согласованном виде.",
+   "explanation": "Простыми словами, вместо того чтобы вручную создавать каждый сервис в Render, вы пишете их описание в файле render.yaml. Когда вы применяете этот файл, Render автоматически создаёт все указанные сервисы (веб‑приложения, базы данных, хранилища и т.д.) и настраивает их взаимосвязи. Это как рецепт, который позволяет быстро воспроизводить одинаковую инфраструктуру в разных проектах или окружениях.",
+   "source_url": "https://render.com/docs",
+   "source_title": "Render documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить подробный синтаксис render.yaml (YAML reference), ознакомиться с примерами Blueprint в официальной документации, попробовать интегрировать Blueprint с Terraform provider для управления инфраструктурой из кода.",
+   "practical_idea": "Создайте файл render.yaml, в котором опишите простой веб‑сервис на Node.js и подключённую к нему базу данных PostgreSQL. Затем выполните команду `render deploy` (или используйте Terraform) и проверьте, что оба сервиса создались и работают вместе."
+  },
+  {
+   "created_at": "2026-12-15T21:24:40+00:00",
+   "category": "Enterprise Management Tools",
+   "title": "GitHub Enterprise Cloud with data residency in India and Brazil is generally available",
+   "summary": "On December 15, 2026 GitHub announced that Enterprise Cloud now offers data residency options for India and Brazil. This feature is generally available, allowing organizations to store their data within those regions.",
+   "explanation": "GitHub Enterprise Cloud lets companies keep their code and related data on servers located in specific countries. Starting now, you can choose to keep the data in India or Brazil, which can help meet local regulations and improve performance for users in those areas.",
+   "source_url": "https://github.blog/changelog/",
+   "source_title": "GitHub changelog",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Изучить детали настройки резидентности данных, ограничения регионов и влияние на цены; следить за будущими анонсами по расширению регионов резидентности.",
+   "practical_idea": "Create a test organization in GitHub Enterprise Cloud, enable data residency for India or Brazil, and verify that new repositories are stored in the selected region."
+  },
+  {
    "created_at": "2026-12-15T01:24:33+00:00",
    "category": "aiogram",
    "title": "aiogram – asynchronous Python framework for the Telegram Bot API",
@@ -348,6 +378,21 @@
   }
  ],
  "practice": [
+  {
+   "task": "Создайте файл render.yaml, в котором опишите простой веб‑сервис на Node.js и подключённую к нему базу данных PostgreSQL. Затем выполните команду `render deploy` (или используйте Terraform) и проверьте, что оба сервиса создались и работают вместе.",
+   "status": "запланировано",
+   "created_at": "2026-12-15T21:24:42+00:00"
+  },
+  {
+   "task": "Create a test organization in GitHub Enterprise Cloud, enable data residency for India or Brazil, and verify that new repositories are stored in the selected region.",
+   "status": "запланировано",
+   "created_at": "2026-12-15T21:24:40+00:00"
+  },
+  {
+   "task": "Принять документ OWASP Top 10 в своей компании и провести проверку текущих веб‑приложений на соответствие перечисленным рискам.",
+   "status": "запланировано",
+   "created_at": "2026-12-15T21:24:38+00:00"
+  },
   {
    "task": "Скопировать пример из раздела «Quick start», задать переменную BOT_TOKEN и запустить скрипт — получите работающий эхо‑бот, который отвечает на /start и повторяет любые сообщения.",
    "status": "запланировано",
