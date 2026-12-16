@@ -2,6 +2,21 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-16T17:24:49+00:00",
+   "category": "FastAPI",
+   "title": "FastAPI Release Notes – Latest Version 0.168.1",
+   "summary": "The most recent FastAPI release is version 0.168.1, published on 2026‑12‑14. It appears in the “Latest Changes” section of the release‑notes page. The previous version, 0.168.0, was released a few days earlier on 2026‑12‑11.",
+   "explanation": "FastAPI keeps a public list of all its updates. The newest entry shows that version 0.168.1 was added on December 14 2026, meaning the project is actively maintained and new changes are recorded regularly.",
+   "source_url": "https://fastapi.tiangolo.com/release-notes/",
+   "source_title": "FastAPI release notes",
+   "version": "0.168.1",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Examine the detailed changelog for version 0.168.1 (and 0.168.0) to understand the specific fixes, features, or breaking changes introduced.",
+   "practical_idea": "Open the FastAPI release‑notes page and scroll to the entry for 0.168.1 to see what was changed or fixed in that release."
+  },
+  {
    "created_at": "2026-12-15T21:24:42+00:00",
    "category": "Render",
    "title": "Infrastructure-as-code with Render Blueprints",
@@ -378,6 +393,21 @@
   }
  ],
  "practice": [
+  {
+   "task": "Создать простой эхо‑бот, используя пример из раздела Quick start: написать файл bot.py, задать переменную BOT_TOKEN и запустить asyncio.run(main()).",
+   "status": "запланировано",
+   "created_at": "2026-12-16T17:24:51+00:00"
+  },
+  {
+   "task": "Open the FastAPI release‑notes page and scroll to the entry for 0.168.1 to see what was changed or fixed in that release.",
+   "status": "запланировано",
+   "created_at": "2026-12-16T17:24:49+00:00"
+  },
+  {
+   "task": "Open a terminal and run python –‑color to see the coloured REPL, then experiment with the free‑threaded mode by setting PYTHON_FREETHREADED=1 and observe how multithreaded code behaves without the GIL.",
+   "status": "запланировано",
+   "created_at": "2026-12-16T17:24:47+00:00"
+  },
   {
    "task": "Создайте файл render.yaml, в котором опишите простой веб‑сервис на Node.js и подключённую к нему базу данных PostgreSQL. Затем выполните команду `render deploy` (или используйте Terraform) и проверьте, что оба сервиса создались и работают вместе.",
    "status": "запланировано",
