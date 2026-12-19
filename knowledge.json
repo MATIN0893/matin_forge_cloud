@@ -2,6 +2,21 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-19T05:25:16+00:00",
+   "category": "GitHub",
+   "title": "Deprecation of GitHub Copilot models on December 18, 2026",
+   "summary": "GitHub announced that certain Copilot models will be retired on December 18 2026. After this date the deprecated models will stop working, so users need to migrate to newer models to keep Copilot functional.",
+   "explanation": "GitHub is ending support for older AI models that power Copilot. When the deprecation date arrives, those models will no longer respond, so you must switch to the newer models that GitHub provides.",
+   "source_url": "https://github.blog/changelog/",
+   "source_title": "GitHub changelog",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Read the GitHub Copilot documentation to identify the specific models being retired and the suggested replacements; plan and execute the migration before the deadline.",
+   "practical_idea": "Open the Copilot settings, see which model your account uses, and change it to the latest recommended model before 18 Dec 2026."
+  },
+  {
    "created_at": "2026-12-18T09:25:08+00:00",
    "category": "Release Notes",
    "title": "FastAPI 0.168.3 release",
@@ -438,6 +453,11 @@
   }
  ],
  "practice": [
+  {
+   "task": "Open the Copilot settings, see which model your account uses, and change it to the latest recommended model before 18 Dec 2026.",
+   "status": "запланировано",
+   "created_at": "2026-12-19T05:25:16+00:00"
+  },
   {
    "task": "Скопировать пример из раздела Quick start, задать переменную BOT_TOKEN и запустить файл bot.py, чтобы увидеть работающий эхо‑бот, отвечающий на команду /start и повторяющий полученные сообщения.",
    "status": "запланировано",
