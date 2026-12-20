@@ -2,6 +2,21 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-20T01:25:29+00:00",
+   "category": "aiogram",
+   "title": "Quick start example for aiogram bot",
+   "summary": "The source provides a minimal async echo bot written with aiogram, showing how to configure a Dispatcher, define handlers for the /start command and for echoing messages, and start polling with a Bot token. It illustrates the basic structure needed to run a Telegram bot using Python 3.10+.",
+   "explanation": "You import aiogram, create a Dispatcher, write async functions that react to incoming messages (one greets the user on /start, another repeats any text), and then launch the bot with polling. The code uses async/await, so the bot can handle many updates concurrently.",
+   "source_url": "https://aiogram.dev/",
+   "source_title": "aiogram documentation",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Explore aiogram routers, magic filters, the finite‑state machine, and middlewares to build more complex, multi‑step dialogs and modular bot architectures.",
+   "practical_idea": "Copy the example code into a file, set your BOT_TOKEN, run it, and then add a new handler (e.g., /help) to practice extending the bot."
+  },
+  {
    "created_at": "2026-12-19T05:25:16+00:00",
    "category": "GitHub",
    "title": "Deprecation of GitHub Copilot models on December 18, 2026",
@@ -453,6 +468,11 @@
   }
  ],
  "practice": [
+  {
+   "task": "Copy the example code into a file, set your BOT_TOKEN, run it, and then add a new handler (e.g., /help) to practice extending the bot.",
+   "status": "запланировано",
+   "created_at": "2026-12-20T01:25:29+00:00"
+  },
   {
    "task": "Open the Copilot settings, see which model your account uses, and change it to the latest recommended model before 18 Dec 2026.",
    "status": "запланировано",
