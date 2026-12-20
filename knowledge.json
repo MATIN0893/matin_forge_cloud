@@ -2,6 +2,21 @@
  "version": 1,
  "knowledge": [
   {
+   "created_at": "2026-12-20T21:25:37+00:00",
+   "category": "GitHub",
+   "title": "Retirement of GitHub Copilot models on December 18, 2026",
+   "summary": "GitHub announced that certain Copilot models will be deprecated on December 18, 2026. The retirement affects the usage of these models in Copilot features. Users should plan migration to supported models before that date.",
+   "explanation": "GitHub is stopping support for some AI models that power Copilot on 18 December 2026, so the code‑completion service will no longer use them. Developers need to switch to newer models to keep Copilot working.",
+   "source_url": "https://github.blog/changelog/",
+   "source_title": "GitHub changelog",
+   "version": "",
+   "status": "изучено",
+   "level": 2,
+   "projects": "",
+   "next_steps": "Следить за дальнейшими обновлениями в changelog о новых моделях Copilot и инструкциями по миграции.",
+   "practical_idea": "Review your Copilot usage, identify which deprecated models you are using, and update your settings or code to use the latest Copilot models before 18 Dec 2026."
+  },
+  {
    "created_at": "2026-12-20T01:25:29+00:00",
    "category": "aiogram",
    "title": "Quick start example for aiogram bot",
@@ -468,6 +483,11 @@
   }
  ],
  "practice": [
+  {
+   "task": "Review your Copilot usage, identify which deprecated models you are using, and update your settings or code to use the latest Copilot models before 18 Dec 2026.",
+   "status": "запланировано",
+   "created_at": "2026-12-20T21:25:37+00:00"
+  },
   {
    "task": "Copy the example code into a file, set your BOT_TOKEN, run it, and then add a new handler (e.g., /help) to practice extending the bot.",
    "status": "запланировано",
